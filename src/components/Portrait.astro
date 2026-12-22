@@ -1,6 +1,6 @@
 ---
 // The portrait. One <canvas> that the script below fills with dots.
-// Nothing moves yet: it is drawn once, and again only if the size changes.
+// The dots move gently away from the cursor and drift back when it leaves.
 ---
 
 <div class="portrait">
@@ -38,37 +38,158 @@
 
   const canvas = document.getElementById('portrait-canvas') as HTMLCanvasElement;
   const ctx = canvas.getContext('2d')!;
+  const count = portrait.dots.length;
 
-  function draw() {
-    // How big the canvas is on the page, in CSS pixels.
+  // ---- Settings you can play with -------------------------------------------------
+  const REACH = 0.11; // how far the cursor's effect reaches, as a fraction of the portrait width
+  const PUSH = 0.1; // how far a dot right under the cursor moves, as a fraction of the reach
+  const EASE = 0.12; // how quickly dots follow, from 0 (never) to 1 (instantly). Low = soft.
+  // ---------------------------------------------------------------------------------
+
+  // Each dot needs a few numbers. Plain number lists like these are the fastest way to
+  // store them, which matters because we touch all 23,000 dots on every frame.
+  const homeX = new Float32Array(count); // where the dot belongs
+  const homeY = new Float32Array(count);
+  const size = new Float32Array(count); // its radius
+  const offsetX = new Float32Array(count); // how far it is from home right now
+  const offsetY = new Float32Array(count);
+
+  // Visitors can ask their device for less motion. If they have, the portrait stays still.
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  let sharpness = 1; // real pixels per CSS pixel
+  let pointerX = 0; // cursor position, measured in canvas pixels
+  let pointerY = 0;
+  let pointerOn = false; // is the cursor near the portrait?
+  let running = false; // is the animation loop going?
+
+  // Work out where every dot belongs. Runs at the start and whenever the size changes.
+  function layout() {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     if (width === 0 || height === 0) return;
 
     // Sharp screens pack 2 or 3 real pixels into each CSS pixel.
     // Give the canvas that many real pixels so the dots are crisp, not blurry.
-    const sharpness = window.devicePixelRatio || 1;
+    sharpness = window.devicePixelRatio || 1;
     canvas.width = Math.round(width * sharpness);
     canvas.height = Math.round(height * sharpness);
 
     // The size of one grid cell in real pixels. Cells are square.
     const cell = canvas.width / portrait.cols;
 
+    for (let i = 0; i < count; i++) {
+      const [column, row, radius] = portrait.dots[i];
+      homeX[i] = (column + 0.5) * cell; // + 0.5 puts the dot in the middle of its cell
+      homeY[i] = (row + 0.5) * cell;
+      size[i] = radius * cell; // radius is stored as a fraction of one cell
+    }
+
+    draw();
+  }
+
+  // Paint every dot at home + offset.
+  function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = '#0a0a0a';
 
     // Add every dot to one shape, then fill it once. Much faster than filling 23,000 times.
     ctx.beginPath();
-    for (const [column, row, radius] of portrait.dots) {
-      const x = (column + 0.5) * cell; // + 0.5 puts the dot in the middle of its cell
-      const y = (row + 0.5) * cell;
-      const r = radius * cell; // radius is stored as a fraction of one cell
-      ctx.moveTo(x + r, y);
-      ctx.arc(x, y, r, 0, Math.PI * 2);
+    for (let i = 0; i < count; i++) {
+      const x = homeX[i] + offsetX[i];
+      const y = homeY[i] + offsetY[i];
+      ctx.moveTo(x + size[i], y);
+      ctx.arc(x, y, size[i], 0, Math.PI * 2);
     }
     ctx.fill();
   }
 
-  // Draw now, and again whenever the canvas changes size (for example when the window is resized).
-  new ResizeObserver(draw).observe(canvas);
+  // One frame of motion: decide where each dot wants to be, move it a little way there, paint.
+  function frame() {
+    const reach = canvas.width * REACH;
+    const maxPush = reach * PUSH;
+    let stillMoving = false;
+
+    for (let i = 0; i < count; i++) {
+      // Where the dot wants to be. By default: at home (offset 0).
+      let wantX = 0;
+      let wantY = 0;
+
+      if (pointerOn) {
+        const dx = homeX[i] - pointerX;
+        const dy = homeY[i] - pointerY;
+        const distance = Math.sqrt(dx * dx + dy * dy);
+
+        if (distance < reach && distance > 0) {
+          // 1 right under the cursor, fading to 0 at the edge of the reach.
+          // Squaring it makes the fade gentle instead of a hard edge.
+          const closeness = (1 - distance / reach) ** 2;
+          wantX = (dx / distance) * closeness * maxPush;
+          wantY = (dy / distance) * closeness * maxPush;
+        }
+      }
+
+      // Move a fraction of the remaining way each frame. This is what makes it feel soft:
+      // fast at first, then slowing down as it arrives.
+      offsetX[i] += (wantX - offsetX[i]) * EASE;
+      offsetY[i] += (wantY - offsetY[i]) * EASE;
+
+      if (Math.abs(offsetX[i]) > 0.05 || Math.abs(offsetY[i]) > 0.05) stillMoving = true;
+    }
+
+    draw();
+
+    // Keep going only while there is something to animate. When every dot is back home
+    // the loop stops, so the page uses no power while nothing is happening.
+    if (pointerOn || stillMoving) {
+      requestAnimationFrame(frame);
+    } else {
+      offsetX.fill(0);
+      offsetY.fill(0);
+      draw();
+      running = false;
+    }
+  }
+
+  function start() {
+    if (running || reducedMotion.matches) return;
+    running = true;
+    requestAnimationFrame(frame);
+  }
+
+  // Listen on the whole window, not the canvas, because the text sits on top of part of
+  // the portrait and would otherwise block the cursor.
+  window.addEventListener('pointermove', (event) => {
+    if (reducedMotion.matches) return;
+
+    const box = canvas.getBoundingClientRect();
+    pointerX = (event.clientX - box.left) * sharpness;
+    pointerY = (event.clientY - box.top) * sharpness;
+
+    // Only wake up when the cursor is close enough to touch some dots.
+    const reach = canvas.width * REACH;
+    pointerOn =
+      pointerX > -reach &&
+      pointerX < canvas.width + reach &&
+      pointerY > -reach &&
+      pointerY < canvas.height + reach;
+
+    if (pointerOn) start();
+  });
+
+  // Cursor left the page, or a finger lifted off a touch screen: let the dots drift home.
+  function release() {
+    pointerOn = false;
+  }
+  document.documentElement.addEventListener('pointerleave', release);
+  window.addEventListener('pointerup', (event) => {
+    if (event.pointerType !== 'mouse') release();
+  });
+  window.addEventListener('pointercancel', release);
+
+  // If the visitor switches reduced motion on while the page is open, settle straight away.
+  reducedMotion.addEventListener('change', release);
+
+  // Lay out now, and again whenever the canvas changes size (for example a window resize).
+  new ResizeObserver(layout).observe(canvas);
 </script>
