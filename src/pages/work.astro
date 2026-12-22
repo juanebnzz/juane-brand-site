@@ -1,0 +1,750 @@
+---
+// The case study page, at /work. A draft to look at, not linked from the home page yet.
+//
+// The idea: every case study is told in the same three beats as the home page.
+//   Write the vision.  = what was really wrong, and the insight that named it
+//   Make it plain.     = what was designed, and the decisions behind it
+//   Run with it.       = what changed, and what was learned
+//
+// All the words live in the lists below, so the copy can be edited without touching the layout.
+// The Contractor Hub text comes from the old portfolio, shortened, with no facts added.
+
+import '@fontsource-variable/hanken-grotesk';
+
+const linkedin = 'https://www.linkedin.com/in/juane-boonzaaier/';
+
+// The index at the top of the page. `ready: false` means the case study is not written yet.
+const projects = [
+  {
+    number: '01',
+    name: 'Contractor Hub',
+    kind: 'SaaS, B2B, 2024',
+    line: 'Matching homeowners with the right contractor, by fixing the question they were asking.',
+    ready: true,
+  },
+  {
+    number: '02',
+    name: 'StockIT',
+    kind: 'Mobile, UX research, 2024',
+    line: 'Inventory visibility for warehouse teams who were drowning in spreadsheets.',
+    ready: false,
+  },
+  {
+    number: '03',
+    name: 'PipelineStudio',
+    kind: 'SaaS, dashboard, 2024',
+    line: 'Making data pipelines visible to the people who decide about them.',
+    ready: false,
+  },
+];
+
+const facts = [
+  ['Role', 'Sole product designer'],
+  ['Timeline', '8 weeks'],
+  ['Platform', 'Web app'],
+  ['Tools', 'Figma, Maze, FigJam'],
+];
+
+const painPoints = [
+  'People could not finish a search because they did not know what type of contractor they needed.',
+  'The search was built around trade names like plumber, electrician and roofer, not around problems people could recognise.',
+  'Admin staff took calls every day from people who had asked for the wrong contractor type.',
+  'Contractors replied less, because jobs were reaching the wrong specialists.',
+];
+
+const flow = [
+  'Describe problem',
+  'System categorises',
+  'Submit request',
+  'Admin review',
+  'Matched to contractor',
+  'Contractor responds',
+  'Job confirmed',
+];
+
+const decisions = [
+  {
+    decision: 'A problem form in place of a trade search',
+    why: 'Every interview confirmed that people think in outcomes, not trades. Searching by trade was the root of the drop-off.',
+    cost: 'People who do know their contractor type take one extra step.',
+  },
+  {
+    decision: 'Matching by an admin, not by the system',
+    why: 'There was not enough data to trust automatic matching yet. An admin let us test the categories first.',
+    cost: 'Slower matching, and a bottleneck as the product grows.',
+  },
+  {
+    decision: 'Email to contractors, no in-app messaging',
+    why: 'Less to build, and it tests whether contractors respond at all before investing in messaging.',
+    cost: 'No message threads. Responses were tracked by hand.',
+  },
+  {
+    decision: 'Three statuses only: Submitted, Matched, Responded',
+    why: 'Homeowners were most anxious during silence. Three states ended the silence without over-building.',
+    cost: 'No detail. "Matched" could mean an hour ago or three days ago.',
+  },
+];
+
+const versions = [
+  {
+    name: 'V1',
+    title: 'Free-text symptom search',
+    text: 'A search box with suggestions. Testing showed the suggestions still used trade words: people typed "leaking" and were offered "Plumbing, leak repair".',
+  },
+  {
+    name: 'V2',
+    title: 'Guided symptom selector',
+    text: 'Three steps: where in the home, what kind of symptom, how severe. Every trade word was removed from the interface.',
+  },
+  {
+    name: 'V3',
+    title: 'Final, with the admin view',
+    text: 'A queue of unmatched jobs, each with the symptom description and one dropdown to assign a contractor type. Nothing else.',
+  },
+];
+
+const screens = [
+  ['Problem intake', 'Plain language throughout. Location, symptom, severity.'],
+  ['Homeowner status', 'Three states, so people know something is happening.'],
+  ['Admin matching queue', 'Only what is needed to make a matching decision.'],
+  ['Contractor notification', 'Email first, describing the symptom, not the trade.'],
+];
+
+const learnings = [
+  {
+    title: 'The brief is rarely the real problem.',
+    text: 'Three redesigns had failed because every brief asked for a better search. The real problem was the categories. Now I research before accepting a brief about one screen.',
+  },
+  {
+    title: 'The admin step is a product layer, not a workaround.',
+    text: 'I first saw it as a temporary compromise. It became the most valuable data we had: every admin decision was an example for the automatic matching to come.',
+  },
+  {
+    title: 'Three statuses were enough. I almost added seven.',
+    text: 'People understood Submitted, Matched, Responded at once, and found the extra states confusing. Simplicity won.',
+  },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Work, Juané Boonzaaier</title>
+    <meta name="description" content="Case studies by Juané Boonzaaier: what was messy, and what it became." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+
+  <body>
+    <header class="top">
+      <a class="name" href="/">Juané Boonzaaier</a>
+      <a class="link" href={linkedin} target="_blank" rel="noopener">LinkedIn</a>
+    </header>
+
+    <main>
+      <!-- Opening: the page title and a list of the projects. -->
+      <section class="intro">
+        <h1>Make it plain.</h1>
+        <p class="lead">Three products. What was messy, and what I made of it.</p>
+
+        <ol class="index">
+          {
+            projects.map((p) => (
+              <li>
+                <span class="num">{p.number}</span>
+                {p.ready ? (
+                  <a class="project" href="#contractor-hub">{p.name}</a>
+                ) : (
+                  <span class="project soon">{p.name}</span>
+                )}
+                <span class="line-text">{p.line}</span>
+                <span class="kind">{p.ready ? p.kind : 'Case study to come'}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </section>
+
+      <!-- The case study. -->
+      <article id="contractor-hub" class="study">
+        <header class="study-head">
+          <p class="num">01</p>
+          <h2>Contractor Hub</h2>
+          <p class="lead">
+            Matching homeowners with the right contractor, by fixing the question they were asking, not the search they
+            were doing.
+          </p>
+
+          <dl class="facts">
+            {
+              facts.map(([label, value]) => (
+                <div>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))
+            }
+          </dl>
+        </header>
+
+        <!-- Beat 1 -->
+        <section class="beat">
+          <h3 class="beat-name">Write the vision.</h3>
+          <div class="beat-body">
+            <p class="statement">The brief masked the real issue.</p>
+            <p>
+              The platform had been redesigned twice in 18 months. More than 60% of people still dropped off at the
+              contractor search. The team assumed the search screen was confusing. A few interviews showed something
+              else.
+            </p>
+
+            <ul class="plain-list">
+              {painPoints.map((point) => <li>{point}</li>)}
+            </ul>
+
+            <blockquote>
+              <p>Nobody says "I need a plumber". They say "my ceiling is leaking".</p>
+              <footer>From 6 informal interviews over 3 days. Not one person used a trade word unprompted.</footer>
+            </blockquote>
+
+            <p>The product was built for a user who does not exist. It was solving the wrong problem.</p>
+          </div>
+        </section>
+
+        <!-- Beat 2 -->
+        <section class="beat">
+          <h3 class="beat-name">Make it plain.</h3>
+          <div class="beat-body">
+            <p class="statement">Let people describe the problem in their own words. Let the system find the trade.</p>
+
+            <h4>The flow</h4>
+            <!-- An ordered list drawn as dots on a thin line. -->
+            <ol class="flow">
+              {flow.map((step) => <li>{step}</li>)}
+            </ol>
+
+            <h4>Decisions, and what each one cost</h4>
+            <div class="decisions">
+              {
+                decisions.map((d) => (
+                  <div class="decision">
+                    <p class="decision-name">{d.decision}</p>
+                    <p>{d.why}</p>
+                    <p class="cost">
+                      <span>Trade-off</span> {d.cost}
+                    </p>
+                  </div>
+                ))
+              }
+            </div>
+
+            <h4>How it changed</h4>
+            <ol class="versions">
+              {
+                versions.map((v) => (
+                  <li>
+                    <span class="num">{v.name}</span>
+                    <div>
+                      <p class="decision-name">{v.title}</p>
+                      <p>{v.text}</p>
+                    </div>
+                  </li>
+                ))
+              }
+            </ol>
+
+            <h4>The screens</h4>
+            <div class="screens">
+              {
+                screens.map(([title, caption]) => (
+                  <figure>
+                    <!-- A field of dots standing in for the real screenshot. -->
+                    <div class="screen" role="img" aria-label={`${title}: screenshot to be added`} />
+                    <figcaption>
+                      <span class="decision-name">{title}</span>
+                      {caption}
+                    </figcaption>
+                  </figure>
+                ))
+              }
+            </div>
+          </div>
+        </section>
+
+        <!-- Beat 3 -->
+        <section class="beat">
+          <h3 class="beat-name">Run with it.</h3>
+          <div class="beat-body">
+            <p class="statement">What changed.</p>
+
+            <p class="figure-number">40%</p>
+            <p class="figure-label">
+              fewer jobs had to be reassigned by admin, comparing the V2 prototype with the old search in admin testing.
+            </p>
+
+            <h4>What I would do differently</h4>
+            <ol class="versions">
+              {
+                learnings.map((l, i) => (
+                  <li>
+                    <span class="num">0{i + 1}</span>
+                    <div>
+                      <p class="decision-name">{l.title}</p>
+                      <p>{l.text}</p>
+                    </div>
+                  </li>
+                ))
+              }
+            </ol>
+          </div>
+        </section>
+      </article>
+    </main>
+
+    <footer class="end">
+      <p class="statement">Next: StockIT. Case study to come.</p>
+      <a class="link" href={linkedin} target="_blank" rel="noopener">LinkedIn</a>
+    </footer>
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --ink: #0a0a0a;
+    --edge: 4vw; /* the gap at the left and right of the page, same as the home page */
+  }
+
+  * {
+    box-sizing: border-box;
+    min-width: 0;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font:
+      400 18px/1.45 'Hanken Grotesk Variable',
+      Helvetica,
+      Arial,
+      sans-serif;
+  }
+</style>
+
+<style>
+  /* ---- Shared small pieces ---- */
+
+  a {
+    color: var(--ink);
+  }
+
+  a:focus-visible {
+    outline: 1px solid var(--ink);
+    outline-offset: 6px;
+  }
+
+  p,
+  h1,
+  h2,
+  h3,
+  h4,
+  ol,
+  ul,
+  dl,
+  dd,
+  figure,
+  blockquote {
+    margin: 0;
+    padding: 0;
+  }
+
+  ol,
+  ul {
+    list-style: none;
+  }
+
+  .link {
+    font-weight: 500;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+  }
+
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* Small numbers like 01 and V1. tabular-nums makes every digit the same width so they line up. */
+  .num {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The big sentences. Same weight and tight spacing as the home page headings. */
+  h1,
+  h2 {
+    font-size: clamp(3rem, 5.7vw, 6rem);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+
+  .lead {
+    max-width: 30em;
+    font-size: clamp(1.15rem, 1.6vw, 1.5rem);
+    line-height: 1.35;
+  }
+
+  .statement {
+    max-width: 18em;
+    font-size: clamp(1.6rem, 3vw, 2.75rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  h4 {
+    margin-top: 4.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--ink); /* the thin line */
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  /* ---- Top bar ---- */
+
+  .top {
+    display: flex;
+    justify-content: space-between;
+    padding: 32px var(--edge);
+  }
+
+  .name {
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  /* ---- Opening ---- */
+
+  .intro {
+    padding: 14vh var(--edge) 0;
+  }
+
+  .intro .lead {
+    margin-top: 1.5rem;
+  }
+
+  .index {
+    margin-top: 12vh;
+    border-top: 1px solid var(--ink);
+  }
+
+  /* Each project is one row: number, name, one line, and what kind of product it is. */
+  .index li {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1.1fr) minmax(0, 1.4fr) auto;
+    gap: 1.5rem;
+    align-items: baseline;
+    padding: 1.4rem 0;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .project {
+    font-size: clamp(1.6rem, 3vw, 2.75rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+  }
+
+  a.project:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 8px;
+  }
+
+  /* ---- The case study ---- */
+
+  .study {
+    padding: 22vh var(--edge) 0;
+  }
+
+  .study-head h2 {
+    margin-top: 0.75rem;
+  }
+
+  .study-head .lead {
+    margin-top: 1.5rem;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin-top: 5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  .facts dt {
+    font-weight: 500;
+  }
+
+  /* A beat is two columns: its name on the left, the content on the right.
+     The name sticks near the top of the screen while its content scrolls past. */
+  .beat {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+    gap: 4vw;
+    margin-top: 16vh;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  .beat-name {
+    position: sticky;
+    top: 32px;
+    align-self: start;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .beat-body > p:not(.statement):not(.figure-number):not(.figure-label) {
+    max-width: 34em;
+    margin-top: 1.5rem;
+  }
+
+  .plain-list {
+    max-width: 34em;
+    margin-top: 2rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  .plain-list li {
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  blockquote {
+    margin-top: 5rem;
+  }
+
+  blockquote p {
+    max-width: 14em;
+    font-size: clamp(2rem, 4.4vw, 4.5rem);
+    font-weight: 500;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+
+  blockquote footer {
+    max-width: 30em;
+    margin-top: 1.5rem;
+  }
+
+  /* The flow: seven steps, each a dot sitting on one thin line. */
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    margin-top: 2.5rem;
+  }
+
+  .flow li {
+    position: relative;
+    padding: 1.75rem 0.75rem 0 0;
+    font-size: 0.95rem;
+    line-height: 1.3;
+  }
+
+  /* the line */
+  .flow li::before {
+    content: '';
+    position: absolute;
+    top: 5px;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--ink);
+  }
+
+  /* the dot */
+  .flow li::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--ink);
+  }
+
+  .flow li:last-child::before {
+    display: none;
+  }
+
+  .decisions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem 4vw;
+    margin-top: 2.5rem;
+  }
+
+  .decision p + p {
+    margin-top: 0.6rem;
+  }
+
+  .decision-name {
+    display: block;
+    font-weight: 500;
+  }
+
+  .cost span {
+    font-weight: 500;
+  }
+
+  .versions {
+    margin-top: 1.5rem;
+  }
+
+  .versions li {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 34em);
+    gap: 1.5rem;
+    padding: 1.4rem 0;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .versions p + p {
+    margin-top: 0.4rem;
+  }
+
+  .screens {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem 4vw;
+    margin-top: 2.5rem;
+  }
+
+  /* A placeholder for a screenshot: a field of small dots that fades out towards the bottom. */
+  .screen {
+    aspect-ratio: 16 / 10;
+    border: 1px solid var(--ink);
+    background-image: radial-gradient(var(--ink) 1.1px, transparent 1.6px);
+    background-size: 9px 9px;
+    -webkit-mask-image: linear-gradient(to bottom, #000 10%, transparent 95%);
+    mask-image: linear-gradient(to bottom, #000 10%, transparent 95%);
+  }
+
+  figcaption {
+    margin-top: 1rem;
+  }
+
+  .figure-number {
+    margin-top: 3rem;
+    font-size: clamp(5rem, 15vw, 15rem);
+    font-weight: 500;
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+  }
+
+  .figure-label {
+    max-width: 24em;
+    margin-top: 1.5rem;
+  }
+
+  /* ---- Ending ---- */
+
+  .end {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2rem;
+    margin: 22vh var(--edge) 0;
+    padding: 1.5rem 0 14vh;
+    border-top: 1px solid var(--ink);
+  }
+
+  /* ---- Small screens: everything in one column ---- */
+
+  @media (max-width: 820px) {
+    :global(:root) {
+      --edge: 24px;
+    }
+
+    .top {
+      padding: 24px var(--edge);
+    }
+
+    .index li {
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+      gap: 0.4rem 1rem;
+    }
+
+    .index .line-text,
+    .index .kind {
+      grid-column: 2;
+    }
+
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .beat {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2rem;
+    }
+
+    .beat-name {
+      position: static;
+    }
+
+    /* The flow turns to run downwards. */
+    .flow {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .flow li {
+      padding: 0 0 1.5rem 2rem;
+    }
+
+    .flow li::before {
+      top: 5px;
+      bottom: -5px;
+      left: 5px;
+      right: auto;
+      width: 1px;
+      height: auto;
+    }
+
+    .flow li::after {
+      top: 5px;
+    }
+
+    .decisions,
+    .screens {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .versions li {
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+      gap: 1rem;
+    }
+
+    .end {
+      flex-direction: column;
+    }
+  }
+</style>
