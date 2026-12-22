@@ -4,7 +4,7 @@
 
 // The font, installed as a package so it is served from this site (no call to Google).
 import '@fontsource-variable/hanken-grotesk';
-import Portrait from '../components/Portrait.astro';
+import DotStory from '../components/DotStory.astro';
 ---
 
 <!doctype html>
@@ -17,173 +17,150 @@ import Portrait from '../components/Portrait.astro';
   </head>
 
   <body>
-    <main class="hero">
-      <p class="name">Juané Boonzaaier</p>
+    <main>
+      <!-- Everything inside DotStory is laid on top of the dots canvas. -->
+      <DotStory>
+        <p class="name">Juané Boonzaaier</p>
 
-      <!-- Each line is its own span so each one can have its own thin line after it. -->
-      <h1 class="vision">
-        <span>Write the vision.</span>
-        <span>Make it plain.</span>
-        <span>Run with it.</span>
-      </h1>
+        <!-- Three scenes. Only one is visible at a time: the script fades them as you scroll.
+             Each heading is split in two (a and b) so the words can sit either side of the dots. -->
+        <div class="scene s1">
+          <h1><span class="a">Write the</span> <span class="b">vision.</span></h1>
+        </div>
 
-      <div class="portrait-slot">
-        <Portrait />
-      </div>
+        <div class="scene s2">
+          <h2><span class="a">Make it</span> <span class="b">plain.</span></h2>
+          <p>Your project goes here: what was messy, and what you made of it.</p>
+        </div>
 
-      <p class="about"><span>I build products, businesses and people who run.</span></p>
+        <div class="scene s3">
+          <h2><span class="a">Run</span> <span class="b">with it.</span></h2>
+          <p>I build products, businesses and people who run.</p>
+        </div>
+      </DotStory>
     </main>
   </body>
 </html>
 
 <style is:global>
   /* is:global means these rules apply to the whole page, not only this file. */
-  *,
-  *::before,
-  *::after {
+  :root {
+    color-scheme: light;
+    --bg: #ffffff;
+    --ink: #0a0a0a;
+  }
+
+  * {
     box-sizing: border-box;
+    min-width: 0;
   }
 
   body {
     margin: 0;
-    background: #ffffff;
-    color: #0a0a0a;
-    font-family: 'Hanken Grotesk Variable', system-ui, sans-serif;
-    font-weight: 400;
-  }
-</style>
-
-<style>
-  .hero {
-    /* The two numbers used everywhere: the edge gap, and the gap between text and line. */
-    --edge: clamp(1.5rem, 3.9vw, 3.5rem);
-    --gap: 1.25rem;
-
-    position: relative; /* so the portrait can be placed against this box */
-    min-height: 100svh; /* exactly one screen tall */
-    overflow: hidden;
-    padding: var(--edge);
-
-    /* Three rows: name, the middle (takes all spare space), and an equal spacer at the bottom
-       so the middle row sits in the true centre of the screen. */
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1.5rem 1fr 1.5rem;
-    align-items: center;
+    background: var(--bg);
+    color: var(--ink);
+    font:
+      400 18px/1.45 'Hanken Grotesk Variable',
+      Helvetica,
+      Arial,
+      sans-serif;
   }
 
   .name {
-    grid-column: 1 / -1;
+    position: absolute;
+    left: 4vw;
+    top: 32px;
     margin: 0;
-    font-size: 1.0625rem;
     font-weight: 500;
   }
 
-  /* Left: the three lines of the h1. */
-  .vision {
-    grid-column: 1;
-    grid-row: 2;
-    z-index: 1; /* sit above the portrait where they overlap */
-    width: min(26vw, 24rem); /* every line ends at the same point, like the design */
-    margin: 0;
-    font-size: clamp(1.5rem, 2.8vw, 2.75rem);
-    font-weight: 400;
-    line-height: 1.95;
-    letter-spacing: -0.01em;
+  /* A scene covers the whole stage. pointer-events: none lets the cursor reach the dots underneath. */
+  .scene {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
   }
 
-  .vision span {
-    display: flex;
-    align-items: center;
-    gap: var(--gap);
+  .scene h1,
+  .scene h2 {
+    margin: 0;
+    font-size: 5.7vw;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.045em;
+  }
+
+  .scene h1 span,
+  .scene h2 span {
+    position: absolute;
+    top: 36%;
     white-space: nowrap;
   }
 
-  .vision span:last-child {
-    font-weight: 500;
+  /* a = the left half of the heading, b = the right half */
+  .a {
+    left: 4vw;
   }
 
-  /* The thin line: an empty box 1px tall that stretches to fill the rest of the row. */
-  .vision span::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: #0a0a0a;
+  .b {
+    right: 4vw;
   }
 
-  /* Right: a short line, then the sentence. */
-  .about {
-    grid-column: 2;
-    grid-row: 2;
-    z-index: 1;
-    justify-self: end;
-    display: flex;
-    align-items: center;
-    gap: var(--gap);
-    width: min(24vw, 21.5rem);
-    margin: 0;
-    font-size: clamp(1rem, 1.25vw, 1.125rem);
-    line-height: 1.6;
-  }
-
-  /* Keep the sentence narrow so it breaks over three lines, like the design. */
-  .about span {
-    max-width: 11.8em;
-  }
-
-  .about::before {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: #0a0a0a;
-  }
-
-  /* Centre: the portrait, standing on the bottom edge of the screen. */
-  .portrait-slot {
+  .scene p {
     position: absolute;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    height: min(85svh, 54vw);
+    right: 4vw;
+    top: calc(36% + 7.4vw);
+    width: 16.5vw;
+    min-width: 190px;
+    margin: 0;
   }
 
-  /* Small screens: there is no room for three columns, so stack everything. */
+  /* Scenes 2 and 3 start invisible. */
+  .s2,
+  .s3 {
+    opacity: 0;
+  }
+
+  /* Scene 1 on wide screens: both words start the same distance from the middle,
+     so the gaps beside the face match. */
+  @media (min-width: 821px) {
+    .s1 .a {
+      left: auto;
+      right: calc(50% + 24.5vw);
+    }
+
+    .s1 .b {
+      right: auto;
+      left: calc(50% + 24.5vw);
+    }
+  }
+
+  /* Small screens: the heading runs as one normal line at the top instead of being split. */
   @media (max-width: 820px) {
-    .hero {
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
-      gap: 1.5rem;
-      padding-bottom: 0;
+    .name {
+      left: 24px;
+      top: 24px;
     }
 
-    .vision {
-      width: 100%;
-      font-size: 1.75rem;
-      line-height: 1.7;
-    }
-
-    .about {
-      order: 1;
-      width: 100%;
-      font-size: 1rem;
-    }
-
-    .about span {
-      max-width: none;
-    }
-
-    .about::before {
-      flex: 0 0 3rem;
-    }
-
-    .portrait-slot {
-      order: 2;
+    .scene h1 span,
+    .scene h2 span {
       position: static;
-      transform: none;
-      height: auto;
-      width: 100%;
-      margin-top: auto; /* push the portrait down to the bottom edge */
+    }
+
+    .scene h1,
+    .scene h2 {
+      position: absolute;
+      left: 24px;
+      top: 84px;
+      font-size: 10.6vw;
+    }
+
+    .scene p {
+      left: 24px;
+      right: 24px;
+      top: calc(100px + 10.6vw);
+      width: auto;
+      max-width: 300px;
     }
   }
 </style>

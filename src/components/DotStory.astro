@@ -1,0 +1,329 @@
+---
+// The dot story. One canvas, one set of dots, three scenes:
+//   1. the dots gather from noise into the portrait
+//   2. as you scroll, the same dots rearrange into a product screen
+//   3. then into one straight, flowing line
+// The words for each scene are passed in from the page and sit on top of the canvas.
+---
+
+<div class="track" id="track">
+  <div class="stage">
+    <canvas
+      id="dots"
+      role="img"
+      aria-label="Portrait of Juané Boonzaaier made of small black dots, looking straight at the viewer. While scrolling, the dots become a product screen and then one straight line."
+    ></canvas>
+
+    <!-- If JavaScript is switched off the canvas stays empty, so show the flat image instead. -->
+    <noscript>
+      <img class="fallback" src="/portrait.png" alt="Portrait of Juané Boonzaaier" />
+    </noscript>
+
+    <slot />
+  </div>
+</div>
+
+<style>
+  /* The track is 4.3 screens tall. That extra height is the "scroll distance" the story uses. */
+  .track {
+    height: 430vh;
+  }
+
+  /* The stage sticks to the top of the screen while you scroll through the track,
+     so it looks like the page stands still and only the dots change. */
+  .stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .fallback {
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    height: 92%;
+    transform: translateX(-50%);
+  }
+</style>
+
+<script>
+  // The dot data: { cols, rows, dots: [[column, row, radius], ...] }
+  import data from '../data/portrait-dots.json';
+
+  const canvas = document.getElementById('dots') as HTMLCanvasElement;
+  const track = document.getElementById('track') as HTMLElement;
+  const scenes = ['.s1', '.s2', '.s3'].map((s) => document.querySelector(s) as HTMLElement);
+
+  // Visitors can ask their device for less motion. If they have, nothing animates.
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  // Keep a number between a low and a high limit (0 and 1 unless told otherwise).
+  const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+  // Repeatable "random" numbers. Math.random() gives different numbers on every visit;
+  // this gives the same ones each time, so the dots always travel the same way.
+  let seed = 7;
+  const rnd = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+
+  // Scene 2: a simple product screen, 640 x 420, described as a list of points.
+  // box() fills a rectangle with points, edge() draws only its outline.
+  function screenPoints() {
+    const out: number[][] = [];
+    const box = (x: number, y: number, w: number, h: number, step = 4) => {
+      for (let j = 0; j <= h; j += step) for (let i = 0; i <= w; i += step) out.push([x + i - 320, y + j - 210]);
+    };
+    const edge = (x: number, y: number, w: number, h: number) => {
+      box(x, y, w, 0, 2.5);
+      box(x, y + h, w, 0, 2.5);
+      box(x, y, 0, h, 2.5);
+      box(x + w, y, 0, h, 2.5);
+    };
+
+    edge(0, 0, 640, 420); // the window frame
+    box(0, 44, 640, 0, 2.5); // line under the top bar
+    box(24, 18, 72, 8); // logo and two menu items
+    box(520, 18, 36, 8);
+    box(572, 18, 44, 8);
+    box(24, 76, 250, 20); // heading and two lines of text
+    box(24, 112, 180, 8);
+    box(24, 130, 210, 8);
+    box(24, 164, 96, 28); // button
+    edge(24, 232, 184, 156); // three cards
+    edge(228, 232, 184, 156);
+    edge(432, 232, 184, 156);
+    box(44, 252, 90, 8); // a title in each card
+    box(248, 252, 70, 8);
+    box(452, 252, 100, 8);
+    [40, 64, 52, 88, 104].forEach((h, i) => box(44 + i * 30, 372 - h, 16, h)); // bar chart
+    for (let i = 0; i <= 140; i += 2) out.push([248 + i - 320, 366 - 92 * Math.pow(i / 140, 1.7) - 210]); // rising curve
+    [0, 1, 2, 3].forEach((i) => box(452, 284 + i * 24, 140 - i * 22, 8)); // list
+    box(400, 76, 216, 116, 6); // image block
+    return out;
+  }
+
+  // ---- The two small programs that run on the graphics card ----------------------------
+  // Moving 23,000 dots smoothly is too much for ordinary canvas drawing, so the graphics
+  // card does it. It needs two tiny programs written in its own language (GLSL):
+  //   VERT decides where each dot is and how big.
+  //   FRAG colours the pixels of each dot (a soft-edged black circle).
+  const VERT = `
+attribute vec3 face; attribute vec2 screen; attribute vec4 rnd;
+uniform vec2 size; uniform vec4 fit; uniform float dpr, intro, p1, p2, time, unit, push; uniform vec2 mouse;
+varying float vR; varying float vA;
+// Gives every dot its own start time, so they do not all move at once
+float own(float p, float r){ float q = clamp(p * 1.55 - r * .55, 0., 1.); return q*q*q*(q*(q*6.-15.)+10.); }
+void main(){
+  vec2 noise = (rnd.xy - .5);
+  float i = own(intro, rnd.z), a = own(p1, rnd.z), b = own(p2, rnd.w);
+  // Scene 1: from a random spot to its place in the portrait
+  vec2 f = fit.xy + (face.xy + .5) * fit.z;
+  vec2 pos = mix(rnd.xy * size, f, i);
+  float r = mix(.16, face.z, i) * fit.z;
+  // Scene 2: on to its place in the product screen
+  vec2 s = vec2(size.x * .5, size.y * fit.w) + screen * unit;
+  pos = mix(pos, s, a) + noise * sin(a * 3.14159) * 150.;
+  r = mix(r, 1.35 * max(unit, .7), a);
+  // Scene 3: on to the line, which keeps drifting sideways over time
+  float u = fract(rnd.x + time * .018);
+  vec2 l = vec2(u * size.x, size.y * .7 + (rnd.y - .5) * size.y * .3 * pow(1. - u, 3.));
+  pos = mix(pos, l, b) + noise * sin(b * 3.14159) * 150.;
+  r = mix(r, .95, b);
+  // The cursor nudges nearby dots away and shrinks them a little
+  vec2 d = pos - mouse; float m = length(d);
+  float k = push * exp(-m * m / 9000.);
+  pos += (d / max(m, 1.)) * k * 6.;
+  r *= 1. - k * .28;
+  gl_Position = vec4(pos.x / size.x * 2. - 1., 1. - pos.y / size.y * 2., 0., 1.);
+  vR = r * dpr; vA = min(1., vR / .6); vR = max(vR, .6);
+  gl_PointSize = vR * 2. + 2.;
+}`;
+  const FRAG = `
+precision mediump float; varying float vR; varying float vA;
+void main(){
+  float d = length(gl_PointCoord - .5) * (vR * 2. + 2.);
+  float a = clamp(vR + .5 - d, 0., 1.) * vA;
+  gl_FragColor = vec4(vec3(.039) * a, a);
+}`;
+  // ---------------------------------------------------------------------------------------
+
+  const count = data.dots.length;
+  const gl = canvas.getContext('webgl', { antialias: false, premultipliedAlpha: true });
+
+  // Pair every portrait dot with a place in the product screen. Both lists are sorted left
+  // to right (with a little randomness), so each dot travels to a nearby place. That makes
+  // the move look calm instead of like TV static.
+  const target = screenPoints();
+  const spots = Array.from({ length: count }, (_, i) => target[i % target.length])
+    .map((p) => [p, p[0] + rnd() * 120] as const)
+    .sort((a, b) => a[1] - b[1])
+    .map((p) => p[0]);
+  const order = data.dots
+    .map((d, i) => [i, d[0] + rnd() * 40] as const)
+    .sort((a, b) => a[1] - b[1])
+    .map((p) => p[0]);
+
+  // One long list of numbers for the graphics card. 9 numbers per dot:
+  // portrait column, row, radius | screen x, y | four random numbers.
+  const buffer = new Float32Array(count * 9);
+  order.forEach((k, i) => {
+    buffer.set([...data.dots[k], ...spots[i], rnd(), rnd(), rnd(), rnd()], i * 9);
+  });
+
+  // Sizes, worked out again whenever the window changes.
+  let W = 0; // canvas width in CSS pixels
+  let H = 0; // canvas height
+  let dpr = 1; // real pixels per CSS pixel (sharp screens have 2 or more)
+  let fit = [0, 0, 1, 0.5]; // portrait: left, top, cell size | screen: vertical centre
+  let unit = 1; // scale of the product screen
+
+  function measure() {
+    W = canvas.clientWidth;
+    H = canvas.clientHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+
+    const small = W <= 820;
+    const cell = small ? Math.min((W * 1.35) / data.cols, (H * 0.74) / data.rows) : Math.min(H / 163, W / 262);
+    const top = small ? H - data.rows * cell + 2 : Math.max(H * 0.075, H - data.rows * cell);
+    // Column 115 is the middle of the head and shoulders, so it goes on the middle of the screen.
+    fit = [W / 2 - 115 * cell, top, cell, small ? 0.6 : 0.5];
+    unit = small ? (W * 0.86) / 640 : Math.min((W * 0.43) / 640, (H * 0.62) / 420);
+  }
+
+  if (!gl) {
+    // No graphics card support: draw the still portrait with ordinary canvas drawing.
+    const draw = () => {
+      measure();
+      const c = canvas.getContext('2d');
+      if (!c) return;
+      c.scale(dpr, dpr);
+      c.fillStyle = '#0a0a0a';
+      for (const [x, y, r] of data.dots) {
+        c.beginPath();
+        c.arc(fit[0] + (x + 0.5) * fit[2], fit[1] + (y + 0.5) * fit[2], r * fit[2], 0, 7);
+        c.fill();
+      }
+    };
+    draw();
+    window.addEventListener('resize', draw);
+  } else {
+    // Hand the two programs and the list of dots to the graphics card.
+    const program = gl.createProgram()!;
+    for (const [type, source] of [
+      [gl.VERTEX_SHADER, VERT],
+      [gl.FRAGMENT_SHADER, FRAG],
+    ] as const) {
+      const shader = gl.createShader(type)!;
+      gl.shaderSource(shader, source);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(shader));
+      gl.attachShader(program, shader);
+    }
+    gl.linkProgram(program);
+    gl.useProgram(program);
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, buffer, gl.STATIC_DRAW);
+
+    // Tell the card which of the 9 numbers belong to which name in VERT.
+    for (const [name, length, offset] of [
+      ['face', 3, 0],
+      ['screen', 2, 3],
+      ['rnd', 4, 5],
+    ] as const) {
+      const location = gl.getAttribLocation(program, name);
+      gl.enableVertexAttribArray(location);
+      gl.vertexAttribPointer(location, length, gl.FLOAT, false, 36, offset * 4);
+    }
+
+    // "Uniforms" are the values we send every frame (scroll progress, cursor, time...).
+    const U: Record<string, WebGLUniformLocation | null> = {};
+    for (const name of ['size', 'fit', 'dpr', 'intro', 'p1', 'p2', 'time', 'unit', 'push', 'mouse']) {
+      U[name] = gl.getUniformLocation(program, name);
+    }
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+    measure();
+    window.addEventListener('resize', measure);
+
+    // The cursor. x/y trail smoothly behind tx/ty (where the cursor really is),
+    // and "on" fades the effect in and out so it never snaps.
+    const mouse = { x: -999, y: -999, tx: -999, ty: -999, on: 0, want: 0 };
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      if (mouse.tx < -900) {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      }
+      mouse.tx = e.clientX;
+      mouse.ty = e.clientY;
+      mouse.want = 1;
+    });
+    document.documentElement.addEventListener('pointerleave', () => (mouse.want = 0));
+
+    let start = 0; // when the first frame ran
+    let eased = -1; // smoothed scroll position
+
+    function frame(now: number) {
+      if (!start) start = now;
+      const off = still.matches; // reduced motion is on
+
+      // How far we have scrolled, measured in screens (0 = top, 1 = one screen down...).
+      const raw = -track.getBoundingClientRect().top / H;
+      // Follow the real scroll position softly, so the dots glide instead of jerking.
+      eased = eased < 0 || off ? raw : eased + (raw - eased) * 0.12;
+      const s = eased;
+
+      // p1: portrait to screen (0 to 1). p2: screen to line (0 to 1).
+      let p1 = clamp((s - 0.2) / 0.95);
+      let p2 = clamp((s - 1.7) / 0.95);
+      if (off) {
+        // Reduced motion: jump between scenes with no in-between movement.
+        p1 = p1 < 0.5 ? 0 : 1;
+        p2 = p2 < 0.5 ? 0 : 1;
+      }
+
+      // Fade each scene's words in and out at the right moment.
+      scenes[0].style.opacity = String(1 - clamp((s - 0.2) / 0.3));
+      scenes[1].style.opacity = String(Math.min(clamp((s - 0.85) / 0.3), 1 - clamp((s - 1.7) / 0.3)));
+      scenes[2].style.opacity = String(clamp((s - 2.35) / 0.3));
+
+      mouse.x += (mouse.tx - mouse.x) * 0.1;
+      mouse.y += (mouse.ty - mouse.y) * 0.1;
+      mouse.on += (mouse.want - mouse.on) * 0.06;
+
+      // Clear the canvas, send this frame's values, and draw every dot in one go.
+      gl!.viewport(0, 0, canvas.width, canvas.height);
+      gl!.clearColor(0, 0, 0, 0);
+      gl!.clear(gl!.COLOR_BUFFER_BIT);
+      gl!.uniform2f(U.size, W, H);
+      gl!.uniform4f(U.fit, fit[0], fit[1], fit[2], fit[3]);
+      gl!.uniform1f(U.dpr, dpr);
+      gl!.uniform1f(U.unit, unit);
+      gl!.uniform1f(U.intro, off ? 1 : clamp((now - start - 250) / 2300)); // the opening gather
+      gl!.uniform1f(U.p1, p1);
+      gl!.uniform1f(U.p2, p2);
+      gl!.uniform1f(U.time, off ? 0 : now / 1000);
+      gl!.uniform1f(U.push, off ? 0 : mouse.on);
+      gl!.uniform2f(U.mouse, mouse.x, mouse.y);
+      gl!.drawArrays(gl!.POINTS, 0, count);
+
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+</script>
