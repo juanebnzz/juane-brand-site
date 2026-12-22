@@ -1,0 +1,74 @@
+---
+// The portrait. One <canvas> that the script below fills with dots.
+// Nothing moves yet: it is drawn once, and again only if the size changes.
+---
+
+<div class="portrait">
+  <canvas id="portrait-canvas" role="img" aria-label="Portrait of Juané Boonzaaier"></canvas>
+
+  <!-- If JavaScript is switched off the canvas stays empty, so show the flat image instead. -->
+  <noscript>
+    <img src="/portrait.png" alt="Portrait of Juané Boonzaaier" />
+  </noscript>
+</div>
+
+<style>
+  .portrait {
+    /* 230 columns by 237 rows, the same shape as the dot grid, so nothing gets stretched. */
+    aspect-ratio: 230 / 237;
+    height: 100%;
+  }
+
+  canvas,
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  img {
+    object-fit: contain;
+    object-position: bottom;
+  }
+</style>
+
+<script>
+  // The dot data: { cols, rows, dots: [[column, row, radius], ...] }
+  import portrait from '../data/portrait-dots.json';
+
+  const canvas = document.getElementById('portrait-canvas') as HTMLCanvasElement;
+  const ctx = canvas.getContext('2d')!;
+
+  function draw() {
+    // How big the canvas is on the page, in CSS pixels.
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (width === 0 || height === 0) return;
+
+    // Sharp screens pack 2 or 3 real pixels into each CSS pixel.
+    // Give the canvas that many real pixels so the dots are crisp, not blurry.
+    const sharpness = window.devicePixelRatio || 1;
+    canvas.width = Math.round(width * sharpness);
+    canvas.height = Math.round(height * sharpness);
+
+    // The size of one grid cell in real pixels. Cells are square.
+    const cell = canvas.width / portrait.cols;
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#0a0a0a';
+
+    // Add every dot to one shape, then fill it once. Much faster than filling 23,000 times.
+    ctx.beginPath();
+    for (const [column, row, radius] of portrait.dots) {
+      const x = (column + 0.5) * cell; // + 0.5 puts the dot in the middle of its cell
+      const y = (row + 0.5) * cell;
+      const r = radius * cell; // radius is stored as a fraction of one cell
+      ctx.moveTo(x + r, y);
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+    }
+    ctx.fill();
+  }
+
+  // Draw now, and again whenever the canvas changes size (for example when the window is resized).
+  new ResizeObserver(draw).observe(canvas);
+</script>
