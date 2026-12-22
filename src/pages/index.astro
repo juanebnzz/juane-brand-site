@@ -14,6 +14,17 @@ import DotStory from '../components/DotStory.astro';
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Juané Boonzaaier</title>
     <meta name="description" content="I build products, businesses and people who run." />
+
+    <!-- Only used when JavaScript is switched off. Without it nothing can react to scrolling,
+         so: make the page one screen tall, hide the scroll hint, and show the closing sentence. -->
+    <noscript>
+      <style is:inline>
+        .track { height: auto !important; }
+        .scroll-hint { display: none; }
+        .s3 { opacity: 1; }
+        .s3 h2 { display: none; }
+      </style>
+    </noscript>
   </head>
 
   <body>
@@ -21,6 +32,9 @@ import DotStory from '../components/DotStory.astro';
       <!-- Everything inside DotStory is laid on top of the dots canvas. -->
       <DotStory>
         <p class="name">Juané Boonzaaier</p>
+
+        <!-- A quiet cue that there is more below. The script fades it out once you scroll. -->
+        <p class="scroll-hint">Scroll</p>
 
         <!-- Three scenes. Only one is visible at a time: the script fades them as you scroll.
              Each heading is split in two (a and b) so the words can sit either side of the dots. -->
@@ -72,6 +86,26 @@ import DotStory from '../components/DotStory.astro';
     top: 32px;
     margin: 0;
     font-weight: 500;
+  }
+
+  /* Top right, level with the name: a thin line, then the word. Starts invisible. */
+  .scroll-hint {
+    position: absolute;
+    right: 4vw;
+    top: 32px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .scroll-hint::before {
+    content: '';
+    width: 40px;
+    height: 1px;
+    background: var(--ink);
   }
 
   /* A scene covers the whole stage. pointer-events: none lets the cursor reach the dots underneath. */
@@ -139,6 +173,11 @@ import DotStory from '../components/DotStory.astro';
   @media (max-width: 820px) {
     .name {
       left: 24px;
+      top: 24px;
+    }
+
+    .scroll-hint {
+      right: 24px;
       top: 24px;
     }
 

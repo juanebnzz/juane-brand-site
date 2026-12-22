@@ -62,6 +62,7 @@
   const canvas = document.getElementById('dots') as HTMLCanvasElement;
   const track = document.getElementById('track') as HTMLElement;
   const scenes = ['.s1', '.s2', '.s3'].map((s) => document.querySelector(s) as HTMLElement);
+  const hint = document.querySelector('.scroll-hint') as HTMLElement | null;
 
   // Visitors can ask their device for less motion. If they have, nothing animates.
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -257,8 +258,14 @@ void main(){
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
+    // "dirty" means: something changed, so the picture needs drawing again.
+    let dirty = true;
     measure();
-    window.addEventListener('resize', measure);
+    window.addEventListener('resize', () => {
+      measure();
+      dirty = true;
+    });
+    still.addEventListener('change', () => (dirty = true));
 
     // The cursor. x/y trail smoothly behind tx/ty (where the cursor really is),
     // and "on" fades the effect in and out so it never snaps.
@@ -277,6 +284,7 @@ void main(){
 
     let start = 0; // when the first frame ran
     let eased = -1; // smoothed scroll position
+    let lastRaw = NaN; // scroll position on the previous frame
 
     function frame(now: number) {
       if (!start) start = now;
@@ -284,6 +292,23 @@ void main(){
 
       // How far we have scrolled, measured in screens (0 = top, 1 = one screen down...).
       const raw = -track.getBoundingClientRect().top / H;
+
+      // Is anything actually changing? If not, skip the drawing below and just wait.
+      // This saves battery: most of the time the visitor is reading, not scrolling.
+      const introRunning = !off && now - start < 3000; // the opening gather, then the hint fading in
+      const scrolling = raw !== lastRaw || (eased >= 0 && Math.abs(raw - eased) > 0.0005);
+      const lineFlowing = !off && eased > 1.7; // the line in scene 3 never stops drifting
+      const cursorMoving =
+        !off &&
+        (Math.abs(mouse.want - mouse.on) > 0.002 ||
+          (mouse.on > 0.002 && Math.abs(mouse.tx - mouse.x) + Math.abs(mouse.ty - mouse.y) > 0.05));
+      lastRaw = raw;
+      if (!dirty && !introRunning && !scrolling && !lineFlowing && !cursorMoving) {
+        requestAnimationFrame(frame);
+        return;
+      }
+      dirty = false;
+
       // Follow the real scroll position softly, so the dots glide instead of jerking.
       eased = eased < 0 || off ? raw : eased + (raw - eased) * 0.12;
       const s = eased;
@@ -301,6 +326,12 @@ void main(){
       scenes[0].style.opacity = String(1 - clamp((s - 0.2) / 0.3));
       scenes[1].style.opacity = String(Math.min(clamp((s - 0.85) / 0.3), 1 - clamp((s - 1.7) / 0.3)));
       scenes[2].style.opacity = String(clamp((s - 2.35) / 0.3));
+
+      // The scroll hint appears once the portrait has gathered, and fades as soon as you scroll.
+      if (hint) {
+        const arrived = off ? 1 : clamp((now - start - 2300) / 600);
+        hint.style.opacity = String(Math.min(arrived, 1 - clamp(s / 0.15)));
+      }
 
       mouse.x += (mouse.tx - mouse.x) * 0.1;
       mouse.y += (mouse.ty - mouse.y) * 0.1;
