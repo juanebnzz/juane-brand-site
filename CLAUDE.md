@@ -26,6 +26,10 @@ The cursor gently pushes nearby dots away.
 - Scene 1, the h1: Write the vision.
 - Scene 2, an h2: Make it plain. Paragraph: placeholder for now, real text still to come.
 - Scene 3, an h2: Run with it. Paragraph: I build products, businesses and people who run.
+- Scene 3 also holds the only link on the site: LinkedIn, https://www.linkedin.com/in/juane-boonzaaier/
+
+## The address
+- The site will live at https://www.juanebnzz.co.za (set as `site` in `astro.config.mjs`). The old portfolio is there until this one is deployed.
 
 ## Files
 - `src/pages/index.astro`: the page. The name, the words for the three scenes and where they sit.
@@ -33,7 +37,7 @@ The cursor gently pushes nearby dots away.
 - `src/data/portrait-dots.json`: the portrait as dots. `cols` and `rows` are the grid size. Each dot is `[column, row, radius]`, with the radius as a fraction of one grid cell.
 - `public/portrait.png`: the same portrait as a flat image. It is the fallback if JavaScript is off.
 - `public/favicon.svg`: the browser tab icon, one black dot.
-- `public/share.png`: the 1200 x 630 preview image for shared links. It only switches on once `site` is set in `astro.config.mjs`.
+- `public/share.png`: the 1200 x 630 preview image for shared links. It needs `site` to be set in `astro.config.mjs`.
 - `reference/hero-design.png`: the first, one-screen design. The dot story replaced it. Kept for reference only, do not show it on the site.
 
 ## Rules

@@ -64,6 +64,13 @@
   const track = document.getElementById('track') as HTMLElement;
   const scenes = ['.s1', '.s2', '.s3'].map((s) => document.querySelector(s) as HTMLElement);
   const hint = document.querySelector('.scroll-hint') as HTMLElement | null;
+  const contact = document.querySelector('.contact') as HTMLElement | null;
+
+  // Keyboard users reach the link with the Tab key, wherever they are on the page.
+  // Scroll to the end when that happens, so the link is never focused while invisible.
+  contact?.addEventListener('focus', () => {
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: still.matches ? 'auto' : 'smooth' });
+  });
 
   // Visitors can ask their device for less motion. If they have, nothing animates.
   const still = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -336,7 +343,10 @@ void main(){
       // Fade each scene's words in and out at the right moment.
       scenes[0].style.opacity = String(1 - clamp((s - 0.2) / 0.3));
       scenes[1].style.opacity = String(Math.min(clamp((s - 0.85) / 0.3), 1 - clamp((s - 1.7) / 0.3)));
-      scenes[2].style.opacity = String(clamp((s - 2.35) / 0.3));
+      const scene3 = clamp((s - 2.35) / 0.3);
+      scenes[2].style.opacity = String(scene3);
+      // The link only takes clicks once scene 3 is mostly visible.
+      if (contact) contact.style.pointerEvents = scene3 > 0.5 ? 'auto' : 'none';
 
       // The scroll hint appears once the portrait has gathered, and fades as soon as you scroll.
       if (hint) {
