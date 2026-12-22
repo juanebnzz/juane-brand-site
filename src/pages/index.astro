@@ -5,6 +5,14 @@
 // The font, installed as a package so it is served from this site (no call to Google).
 import '@fontsource-variable/hanken-grotesk';
 import DotStory from '../components/DotStory.astro';
+
+const title = 'Juané Boonzaaier';
+const description = 'I build products, businesses and people who run.';
+
+// The preview image and the "canonical" address must be full web addresses (https://...).
+// Astro.site is the site's address from astro.config.mjs. Until that is filled in, these
+// two tags are left out, because a wrong address is worse than none.
+const site = Astro.site;
 ---
 
 <!doctype html>
@@ -12,8 +20,29 @@ import DotStory from '../components/DotStory.astro';
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Juané Boonzaaier</title>
-    <meta name="description" content="I build products, businesses and people who run." />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <!-- The little icon in the browser tab: one black dot. -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- What LinkedIn, WhatsApp and others show when the link is shared. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="twitter:card" content="summary_large_image" />
+    {
+      site && (
+        <>
+          <link rel="canonical" href={site.href} />
+          <meta property="og:url" content={site.href} />
+          <meta property="og:image" content={new URL('/share.png', site).href} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content="Portrait of Juané Boonzaaier made of small black dots" />
+        </>
+      )
+    }
 
     <!-- Only used when JavaScript is switched off. Without it nothing can react to scrolling,
          so: make the page one screen tall, hide the scroll hint, and show the closing sentence. -->

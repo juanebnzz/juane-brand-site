@@ -32,6 +32,8 @@ The cursor gently pushes nearby dots away.
 - `src/components/DotStory.astro`: the canvas and the script that moves the dots. It uses WebGL (the graphics card) because there are about 23,000 dots.
 - `src/data/portrait-dots.json`: the portrait as dots. `cols` and `rows` are the grid size. Each dot is `[column, row, radius]`, with the radius as a fraction of one grid cell.
 - `public/portrait.png`: the same portrait as a flat image. It is the fallback if JavaScript is off.
+- `public/favicon.svg`: the browser tab icon, one black dot.
+- `public/share.png`: the 1200 x 630 preview image for shared links. It only switches on once `site` is set in `astro.config.mjs`.
 - `reference/hero-design.png`: the first, one-screen design. The dot story replaced it. Kept for reference only, do not show it on the site.
 
 ## Rules

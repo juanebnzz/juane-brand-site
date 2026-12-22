@@ -24,9 +24,10 @@
 </div>
 
 <style>
-  /* The track is 4.3 screens tall. That extra height is the "scroll distance" the story uses. */
+  /* The track is 3.8 screens tall. That extra height is the "scroll distance" the story uses.
+     The story finishes at about 2.65 screens of scrolling, so this leaves a short rest at the end. */
   .track {
-    height: 430vh;
+    height: 380vh;
   }
 
   /* The stage sticks to the top of the screen while you scroll through the track,
@@ -285,10 +286,20 @@ void main(){
     let start = 0; // when the first frame ran
     let eased = -1; // smoothed scroll position
     let lastRaw = NaN; // scroll position on the previous frame
+    let lastTime = 0; // when the previous frame ran
+
+    // "Move a fraction of the way each frame" runs twice as fast on a screen that shows twice
+    // as many frames per second. This turns a per-frame fraction (tuned for 60 frames a second)
+    // into the right fraction for however long this frame really took.
+    const ease = (perFrame: number, seconds: number) => 1 - Math.pow(1 - perFrame, seconds * 60);
 
     function frame(now: number) {
       if (!start) start = now;
       const off = still.matches; // reduced motion is on
+
+      // How long since the last frame, in seconds. Capped so a long pause cannot cause a jump.
+      const seconds = Math.min((now - (lastTime || now)) / 1000, 0.1);
+      lastTime = now;
 
       // How far we have scrolled, measured in screens (0 = top, 1 = one screen down...).
       const raw = -track.getBoundingClientRect().top / H;
@@ -310,7 +321,7 @@ void main(){
       dirty = false;
 
       // Follow the real scroll position softly, so the dots glide instead of jerking.
-      eased = eased < 0 || off ? raw : eased + (raw - eased) * 0.12;
+      eased = eased < 0 || off ? raw : eased + (raw - eased) * ease(0.12, seconds);
       const s = eased;
 
       // p1: portrait to screen (0 to 1). p2: screen to line (0 to 1).
@@ -333,9 +344,9 @@ void main(){
         hint.style.opacity = String(Math.min(arrived, 1 - clamp(s / 0.15)));
       }
 
-      mouse.x += (mouse.tx - mouse.x) * 0.1;
-      mouse.y += (mouse.ty - mouse.y) * 0.1;
-      mouse.on += (mouse.want - mouse.on) * 0.06;
+      mouse.x += (mouse.tx - mouse.x) * ease(0.1, seconds);
+      mouse.y += (mouse.ty - mouse.y) * ease(0.1, seconds);
+      mouse.on += (mouse.want - mouse.on) * ease(0.06, seconds);
 
       // Clear the canvas, send this frame's values, and draw every dot in one go.
       gl!.viewport(0, 0, canvas.width, canvas.height);
