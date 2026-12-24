@@ -53,6 +53,10 @@ const site = Astro.site;
         .s3 { opacity: 1; }
         .s3 h2 { display: none; }
         .contact { top: 32px; bottom: auto !important; pointer-events: auto !important; }
+        .s2 { opacity: 1; }
+        .s2 h2, .s2 p span { display: none; }
+        .s2 p { top: 32px; right: calc(4vw + 7rem); width: auto; min-width: 0; }
+        .work-link { margin-top: 0 !important; pointer-events: auto !important; }
       </style>
     </noscript>
   </head>
@@ -74,7 +78,11 @@ const site = Astro.site;
 
         <div class="scene s2">
           <h2><span class="a">Make it</span> <span class="b">plain.</span></h2>
-          <p>Your project goes here: what was messy, and what you made of it.</p>
+          <p>
+            <span>Three products. What was messy, and what I made of it.</span>
+            {/* The way in to the case studies. The dots beside it are forming a product screen. */}
+            <a class="work-link" href="/work">See the work</a>
+          </p>
         </div>
 
         <div class="scene s3">
@@ -197,12 +205,28 @@ const site = Astro.site;
     pointer-events: none;
   }
 
-  .contact:hover {
+  .contact:hover,
+  .work-link:hover {
     text-decoration-thickness: 2px;
   }
 
+  /* The link to the work pages, under the scene 2 sentence. Same look as the LinkedIn link.
+     Off until scene 2 is showing; the script switches it on. */
+  .work-link {
+    display: block;
+    width: fit-content;
+    margin-top: 1rem;
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 6px;
+    pointer-events: none;
+  }
+
   /* A clear outline for people moving through the page with the keyboard. */
-  .contact:focus-visible {
+  .contact:focus-visible,
+  .work-link:focus-visible {
     outline: 1px solid var(--ink);
     outline-offset: 8px;
   }

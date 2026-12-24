@@ -26,14 +26,15 @@ The cursor gently pushes nearby dots away.
 - Same look as the home page. Dots are used as small marks: in the index, beside each beat, in the flow, and as stand-ins where a design is still to come.
 - The three products are contract work, shown with permission. Their words are in `src/data/projects.ts` and their screens in `public/work/`.
 - `/work` ends with a "How I work" section.
-- The home page does not link to the work pages yet.
+- The home page links to the work pages from scene 2.
 
 ## The copy (use exactly)
 - Top left: Juané Boonzaaier
 - Scene 1, the h1: Write the vision.
-- Scene 2, an h2: Make it plain. Paragraph: placeholder for now, real text still to come.
+- Scene 2, an h2: Make it plain. Paragraph: Three products. What was messy, and what I made of it. Then a link, See the work, to /work.
 - Scene 3, an h2: Run with it. Paragraph: I build products, businesses and people who run.
-- Scene 3 also holds the only link on the site: LinkedIn, https://www.linkedin.com/in/juane-boonzaaier/
+- Scene 3 also holds the LinkedIn link: https://www.linkedin.com/in/juane-boonzaaier/
+- These two links are the only ones on the home page. Still no menu.
 
 ## The address
 - The site will live at https://www.juanebnzz.co.za (set as `site` in `astro.config.mjs`). The old portfolio is there until this one is deployed.
