@@ -94,39 +94,93 @@
     return seed / 2147483647;
   };
 
-  // Scene 2: a simple product screen, 640 x 420, described as a list of points.
+  // Scene 2: the Shift planning roster, 640 x 420, described as a list of points.
   // box() fills a rectangle with points, edge() draws only its outline.
   function screenPoints() {
     const out: number[][] = [];
     const box = (x: number, y: number, w: number, h: number, step = 4) => {
       for (let j = 0; j <= h; j += step) for (let i = 0; i <= w; i += step) out.push([x + i - 320, y + j - 210]);
     };
-    const edge = (x: number, y: number, w: number, h: number) => {
-      box(x, y, w, 0, 2.5);
-      box(x, y + h, w, 0, 2.5);
-      box(x, y, 0, h, 2.5);
-      box(x + w, y, 0, h, 2.5);
+    const edge = (x: number, y: number, w: number, h: number, step = 2.5) => {
+      box(x, y, w, 0, step);
+      box(x, y + h, w, 0, step);
+      box(x, y, 0, h, step);
+      box(x + w, y, 0, h, step);
     };
 
+    // This is the weekly roster from the Shift planning case study, drawn very simply.
     edge(0, 0, 640, 420); // the window frame
-    box(0, 44, 640, 0, 2.5); // line under the top bar
-    box(24, 18, 72, 8); // logo and two menu items
-    box(520, 18, 36, 8);
-    box(572, 18, 44, 8);
-    box(24, 76, 250, 20); // heading and two lines of text
-    box(24, 112, 180, 8);
-    box(24, 130, 210, 8);
-    box(24, 164, 96, 28); // button
-    edge(24, 232, 184, 156); // three cards
-    edge(228, 232, 184, 156);
-    edge(432, 232, 184, 156);
-    box(44, 252, 90, 8); // a title in each card
-    box(248, 252, 70, 8);
-    box(452, 252, 100, 8);
-    [40, 64, 52, 88, 104].forEach((h, i) => box(44 + i * 30, 372 - h, 16, h)); // bar chart
-    for (let i = 0; i <= 140; i += 2) out.push([248 + i - 320, 366 - 92 * Math.pow(i / 140, 1.7) - 210]); // rising curve
-    [0, 1, 2, 3].forEach((i) => box(452, 284 + i * 24, 140 - i * 22, 8)); // list
-    box(400, 76, 216, 116, 6); // image block
+
+    // Top bar: product name, menu (the second item is the open page), site picker, avatar
+    box(0, 36, 640, 0, 2.5);
+    box(20, 14, 60, 8);
+    box(100, 16, 34, 4);
+    box(146, 12, 30, 12);
+    [[188, 40], [240, 22], [274, 24], [310, 48]].forEach(([x, w]) => box(x, 16, w, 4));
+    edge(536, 10, 56, 16);
+    for (let a = 0; a < 6.283; a += 0.3) out.push([612 + Math.cos(a) * 8 - 320, 18 + Math.sin(a) * 8 - 210]);
+
+    // Title row: "Roster", the week picker and the buttons
+    box(20, 54, 56, 12);
+    edge(90, 50, 110, 20);
+    box(112, 58, 66, 4);
+    edge(210, 50, 46, 20);
+    edge(264, 50, 70, 20);
+    box(268, 54, 30, 12);
+    edge(500, 50, 60, 20);
+    edge(568, 50, 52, 20);
+
+    // Four summary cards: a label, a big number and a small note in each
+    [60, 54, 10, 70].forEach((number, i) => {
+      const x = 20 + i * 152;
+      edge(x, 82, 144, 44);
+      box(x + 10, 92, 50, 4);
+      box(x + 10, 102, number, 10);
+      box(x + 10, 118, [56, 70, 80, 100][i], 4);
+    });
+
+    // Filter chips: the first one is switched on
+    box(20, 138, 36, 14);
+    edge(62, 138, 74, 14);
+    edge(142, 138, 50, 14);
+    edge(198, 138, 36, 14);
+
+    // The roster table: a staff column, seven days and a week total
+    edge(20, 162, 600, 246);
+    box(20, 188, 600, 0, 2.5); // under the day names
+    box(20, 204, 600, 0, 4); // under the "Front of house" row
+    box(30, 172, 24, 4);
+    box(592, 172, 20, 4);
+    box(30, 193, 50, 5);
+    const day = (d: number) => 118 + d * 63;
+    for (let d = 0; d <= 7; d++) box(day(d), 162, 0, 246, 4); // lines between the days
+    for (let d = 0; d < 7; d++) {
+      box(day(d) + 6, 168, 14, 3); // day name
+      box(day(d) + 6, 175, 12, 8); // date
+      box(day(d) + 6, 193, 22, 5); // how many people are needed that day
+    }
+
+    // One row per person. s = a shift, a = an empty day to fill, l = on leave.
+    const rows = ['sssasss', 'sasssss', 'lllllaa', 'sssasss', 'asssssa', 'ssassss'];
+    rows.forEach((week, i) => {
+      const y = 204 + i * 34;
+      if (i > 0) box(20, y, 600, 0, 4);
+      box(30, y + 10, [62, 66, 48, 52, 60, 58][i], 5); // name
+      box(30, y + 20, [28, 28, 28, 20, 28, 36][i], 3); // role
+      box(590, y + 10, 20, 5); // hours for the week
+      box(586, y + 20, 24, 3); // pay for the week
+      [...week].forEach((kind, d) => {
+        const x = day(d) + 4;
+        if (kind === 'l') box(x, y + 6, 56, 21, 7); // leave: a faint block
+        else if (kind === 'a') edge(x + 1, y + 5, 54, 24, 6); // empty: a dotted outline
+        else if (d === 2) box(x, y + 4, 56, 26, 3.5); // the public holiday: solid blocks
+        else {
+          edge(x, y + 4, 56, 26); // a shift: a box with the hours and the shift name
+          box(x + 6, y + 11, 34, 4);
+          box(x + 6, y + 20, 18, 3);
+        }
+      });
+    });
     return out;
   }
 

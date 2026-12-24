@@ -16,7 +16,7 @@
 
 ## The three scenes
 1. The dots gather from noise into my portrait.
-2. On scroll, the same dots rearrange into a product screen.
+2. On scroll, the same dots rearrange into a product screen: the weekly roster from the Shift planning case study, drawn simply.
 3. Then into one straight, flowing line.
 
 The cursor gently pushes nearby dots away.
