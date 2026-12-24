@@ -46,15 +46,42 @@ const { vision, plain, run } = project;
         )
       }
 
+      {/* The proof row: what I did, who with, and where the product can be seen. */}
       {
-        project.facts && (
+        (project.part || project.live || project.facts) && (
           <dl class="facts">
-            {project.facts.map(([label, value]) => (
+            {project.part && (
+              <div class="wide">
+                <dt>My part</dt>
+                <dd>{project.part.mine}</dd>
+              </div>
+            )}
+            {project.part?.team && (
+              <div>
+                <dt>Team</dt>
+                <dd>{project.part.team}</dd>
+              </div>
+            )}
+            {project.facts?.map(([label, value]) => (
               <div>
                 <dt>{label}</dt>
                 <dd>{value}</dd>
               </div>
             ))}
+            {project.live && (
+              <div>
+                <dt>See it</dt>
+                <dd>
+                  {project.live.url ? (
+                    <a class="link" href={project.live.url} target="_blank" rel="noopener">
+                      {project.live.label}
+                    </a>
+                  ) : (
+                    project.live.label
+                  )}
+                </dd>
+              </div>
+            )}
           </dl>
         )
       }
@@ -92,6 +119,7 @@ const { vision, plain, run } = project;
     {/* Beat 2 */}
     {
       plain && (
+        <>
         <section class="beat">
           <h2 class="beat-name">
             <span class="dot empty" aria-hidden="true" />
@@ -142,6 +170,7 @@ const { vision, plain, run } = project;
                         <div>
                           <p class="strong">{v.title}</p>
                           <p>{v.text}</p>
+                          {v.image && <img class="evidence" src={v.image} alt={`${v.name}: ${v.title}`} loading="lazy" />}
                         </div>
                       </li>
                     ))}
@@ -149,31 +178,32 @@ const { vision, plain, run } = project;
                 </>
               )
             }
-
-            {
-              plain.screens && (
-                <>
-                  <h3>The screens</h3>
-                  <div class="pairs">
-                    {plain.screens.map((s) => (
-                      <figure>
-                        {s.image ? (
-                          <img class="screen" src={s.image} alt={`${s.title} screen`} loading="lazy" />
-                        ) : (
-                          <div class="screen dots" role="img" aria-label={`${s.title}: screenshot to be added`} />
-                        )}
-                        <figcaption>
-                          <span class="strong">{s.title}</span>
-                          {s.caption}
-                        </figcaption>
-                      </figure>
-                    ))}
-                  </div>
-                </>
-              )
-            }
           </div>
         </section>
+
+          {/* The screens sit outside the beat and run the full width of the page,
+              one per row, so the design can be judged properly. */}
+          {
+            plain.screens && (
+              <div class="screens">
+                {plain.screens.map((s, i) => (
+                  <figure>
+                    {s.image ? (
+                      <img class="screen" src={s.image} alt={`${s.title} screen`} loading="lazy" />
+                    ) : (
+                      <div class="screen dots" role="img" aria-label={`${s.title}: screenshot to be added`} />
+                    )}
+                    <figcaption>
+                      <span class="num">0{i + 1}</span>
+                      <span class="strong">{s.title}</span>
+                      <span>{s.caption}</span>
+                    </figcaption>
+                  </figure>
+                ))}
+              </div>
+            )
+          }
+        </>
       )
     }
 
@@ -192,13 +222,32 @@ const { vision, plain, run } = project;
               <div class="result">
                 <p class="result-number">{r.number}</p>
                 <p class="result-label">{r.label}</p>
+                {r.method && <p class="result-method">{r.method}</p>}
               </div>
             ))}
 
             {
+              run.testimonial && (
+                <blockquote class="testimonial">
+                  <p>{run.testimonial.quote}</p>
+                  <footer>
+                    {run.testimonial.url ? (
+                      <a class="link" href={run.testimonial.url} target="_blank" rel="noopener">
+                        {run.testimonial.name}
+                      </a>
+                    ) : (
+                      <span class="strong">{run.testimonial.name}</span>
+                    )}
+                    <span>{run.testimonial.role}</span>
+                  </footer>
+                </blockquote>
+              )
+            }
+
+            {
               run.learnings && (
                 <>
-                  <h3>What I would do differently</h3>
+                  <h3>What I learned</h3>
                   <ol class="rows">
                     {run.learnings.map((l, i) => (
                       <li>
@@ -303,6 +352,14 @@ const { vision, plain, run } = project;
 
   .facts dt {
     font-weight: 500;
+  }
+
+  /* "My part" is a sentence, not a single word, so it gets a row to itself.
+     grid-column: 1 / -1 means "from the first column line to the last". */
+  .facts .wide {
+    grid-column: 1 / -1;
+    max-width: 34em;
+    margin-bottom: 1rem;
   }
 
   /* A beat is two columns: its name on the left, the content on the right.
@@ -445,9 +502,22 @@ const { vision, plain, run } = project;
     margin-top: 0.4rem;
   }
 
+  .screens {
+    display: grid;
+    gap: 12vh;
+    margin-top: 6rem;
+  }
+
   .screen {
     display: block;
     width: 100%;
+    border: 1px solid var(--ink);
+  }
+
+  .evidence {
+    display: block;
+    width: 100%;
+    margin-top: 1.25rem;
     border: 1px solid var(--ink);
   }
 
@@ -458,8 +528,12 @@ const { vision, plain, run } = project;
     mask-image: linear-gradient(to bottom, #000 10%, transparent 95%);
   }
 
+  /* The caption lines up with the two columns above: number and title left, sentence right. */
   figcaption {
-    margin-top: 1rem;
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) minmax(0, 2.6fr);
+    gap: 1rem 1.5rem;
+    margin-top: 1.25rem;
   }
 
   .result {
@@ -467,7 +541,7 @@ const { vision, plain, run } = project;
   }
 
   .result-number {
-    font-size: clamp(5rem, 15vw, 15rem);
+    font-size: clamp(4.5rem, 11vw, 11rem);
     font-weight: 500;
     line-height: 0.9;
     letter-spacing: -0.06em;
@@ -476,6 +550,28 @@ const { vision, plain, run } = project;
   .result-label {
     max-width: 24em;
     margin-top: 1.5rem;
+    font-weight: 500;
+  }
+
+  /* How the number was measured, set off by a thin line so it reads as the small print. */
+  .result-method {
+    max-width: 24em;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  .testimonial p {
+    max-width: 18em;
+    font-size: clamp(1.6rem, 3vw, 2.75rem);
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  .testimonial footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
   }
 
   /* ---- Ending ---- */
@@ -516,6 +612,18 @@ const { vision, plain, run } = project;
   @media (max-width: 820px) {
     .facts {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .screens {
+      gap: 4rem;
+    }
+
+    figcaption {
+      grid-template-columns: 2.5rem minmax(0, 1fr);
+    }
+
+    figcaption span:last-child {
+      grid-column: 2;
     }
 
     .beat {

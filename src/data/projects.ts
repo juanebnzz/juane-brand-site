@@ -26,6 +26,13 @@ export interface Project {
   // Leave it out and a band of dots stands in.
   cover?: string;
 
+  // PROOF. These are what make a case study believable. Fill in as many as are true.
+  // Where the product can be seen. Use `url` for a live product, or leave `url` out and
+  // write a `label` such as "Private product, not public" when it cannot be shown.
+  live?: { label: string; url?: string };
+  // What you personally did, and who else worked on it.
+  part?: { mine: string; team?: string };
+
   facts?: [label: string, value: string][];
 
   vision?: {
@@ -40,7 +47,8 @@ export interface Project {
     statement: string;
     flow?: string[]; // steps, drawn as dots on a line
     decisions?: { decision: string; why: string; cost: string }[];
-    versions?: { name: string; title: string; text: string }[];
+    // `image` is optional: a sketch, a research note or a rejected version, as evidence.
+    versions?: { name: string; title: string; text: string; image?: string }[];
     // `image` is a file in public/, for example "/work/my-product/intake.png".
     // Leave it out and a field of dots stands in for the screenshot.
     screens?: { title: string; caption: string; image?: string }[];
@@ -48,7 +56,11 @@ export interface Project {
 
   run?: {
     statement: string;
-    results?: { number: string; label: string }[]; // each number is set very large
+    // Each number is set very large, so it must be able to stand up to a doubtful reader.
+    // `method` says how it was measured: against what, over how long, with how many people.
+    results?: { number: string; label: string; method?: string }[];
+    // Someone else vouching for the work. Only use a real quote, with permission to name them.
+    testimonial?: { quote: string; name: string; role: string; url?: string };
     learnings?: { title: string; text: string }[];
   };
 }
@@ -62,11 +74,13 @@ export const projects: Project[] = [
     kind: 'SaaS, B2B, 2024',
     line: 'Matching homeowners with the right contractor, by fixing the question they were asking, not the search they were doing.',
     ready: true,
+    part: {
+      mine: 'Sole product designer. I ran the interviews, drew the flows, designed the interface and tested it.',
+    },
     facts: [
-      ['Role', 'Sole product designer'],
       ['Timeline', '8 weeks'],
       ['Platform', 'Web app'],
-      ['Tools', 'Figma, Maze, FigJam'],
+      ['Research', '6 interviews in 3 days'],
     ],
     vision: {
       statement: 'The brief masked the real issue.',
@@ -147,7 +161,8 @@ export const projects: Project[] = [
       results: [
         {
           number: '40%',
-          label: 'fewer jobs had to be reassigned by admin, comparing the V2 prototype with the old search in admin testing.',
+          label: 'fewer jobs had to be reassigned by admin.',
+          method: 'How it was measured: the V2 prototype against the old search, in admin testing.',
         },
       ],
       learnings: [
