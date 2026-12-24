@@ -3,6 +3,26 @@
 
 import WorkLayout from '../../layouts/WorkLayout.astro';
 import { projects, hasPage } from '../../data/projects';
+
+// "How I work": what I do every time, where the case studies show what I did three times.
+const ways = [
+  {
+    title: 'Write the vision.',
+    text: 'I start with what is going wrong, not with what we could build. I look at the real files, the real hours, the real mistakes. The problem is often not the one in the brief.',
+  },
+  {
+    title: 'Make it plain.',
+    text: 'I write the rules down before I draw. Then I design for the person with the least time and the worst phone. I build it myself, so I know what each choice costs.',
+  },
+  {
+    title: 'Run with it.',
+    text: 'I release in small parts and agree early on what we will cut. I test against what people asked for, in their words.',
+  },
+  {
+    title: 'How I lead.',
+    text: 'One written plan that everyone can read. Every decision has a name, a date and a reason. If I get it wrong, I write that down too.',
+  },
+];
 ---
 
 <WorkLayout title="Work, Juané Boonzaaier" description="Three products by Juané Boonzaaier: what was messy, and what it became.">
@@ -30,6 +50,23 @@ import { projects, hasPage } from '../../data/projects';
         ))
       }
     </ol>
+
+    <section class="how" aria-labelledby="how-title">
+      <h2 id="how-title">How I work</h2>
+      <div class="ways">
+        {
+          ways.map((w) => (
+            <div class="way">
+              <h3>
+                <span class="dot" aria-hidden="true" />
+                {w.title}
+              </h3>
+              <p>{w.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
   </main>
 </WorkLayout>
 
@@ -84,6 +121,51 @@ import { projects, hasPage } from '../../data/projects';
 
   .index li:has(a.project:hover) .dot {
     transform: scale(1.7);
+  }
+
+  /* ---- How I work ---- */
+
+  .how {
+    margin-top: 22vh;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  .how h2 {
+    font-size: clamp(1.6rem, 3vw, 2.75rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  /* Phone first: one column. The two-column version switches on further down, from 900px. */
+  .ways {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    margin-top: 3rem;
+  }
+
+  .way h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--ink);
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .way p {
+    max-width: 30em;
+    margin-top: 0.75rem;
+  }
+
+  @media (min-width: 900px) {
+    .ways {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 3.5rem 4vw;
+    }
   }
 
   @media (max-width: 820px) {

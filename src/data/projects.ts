@@ -66,145 +66,326 @@ export interface Project {
   };
 }
 
-const samples: Project[] = [
-  // SAMPLE CONTENT. This text comes from the old portfolio and only shows how a full case
-  // study looks. Replace all three blocks with the real products.
+export const projects: Project[] = [
+  // Contract work, shown with permission on one condition: the company is never named.
+  // Names, places and figures on the screens are made up.
   {
-    slug: 'contractor-hub',
-    name: 'Contractor Hub',
-    kind: 'SaaS, B2B, 2024',
-    line: 'Matching homeowners with the right contractor, by fixing the question they were asking, not the search they were doing.',
+    slug: 'shift-planning',
+    name: 'Shift planning',
+    kind: 'Restaurants, web app, 2026',
+    line: 'Showing restaurant managers what a week of shifts will cost while they can still change it.',
     ready: true,
+    cover: '/work/shift-planning/cover.webp',
     part: {
-      mine: 'Sole product designer. I ran the interviews, drew the flows, designed the interface and tested it.',
+      mine: 'I was handed a proof of concept and led everything after it: the planning and timelines, the redesign, the build, onboarding the clients, and the support and new features since.',
+      team: 'Just me, so far.',
     },
     facts: [
-      ['Timeline', '8 weeks'],
-      ['Platform', 'Web app'],
-      ['Research', '6 interviews in 3 days'],
+      ['Timeline', 'April 2026 to now'],
+      ['Platform', 'Web app, phone first'],
+      ['Tools', 'Claude, Claude Code, Lovable, Supabase'],
     ],
     vision: {
-      statement: 'The brief masked the real issue.',
+      statement: 'The cost was only visible after it was spent.',
       text: [
-        'The platform had been redesigned twice in 18 months. More than 60% of people still dropped off at the contractor search. The team assumed the search screen was confusing. A few interviews showed something else.',
+        'A restaurant group was losing money to overtime every month. Managers built the roster in a spreadsheet that could not show its cost. By the time payroll closed, the hours were already worked.',
+        'So the plan was simple: put the cost next to the shift. Then I checked four months of old rosters, and the problem moved.',
       ],
       points: [
-        'People could not finish a search because they did not know what type of contractor they needed.',
-        'The search was built around trade names like plumber, electrician and roofer, not around problems people could recognise.',
-        'Admin staff took calls every day from people who had asked for the wrong contractor type.',
-        'Contractors replied less, because jobs were reaching the wrong specialists.',
+        'Closing times were wrong on the busiest nights',
+        'Sunday hours were counted twice',
+        'Breaks were handled differently from week to week',
       ],
       quote: {
-        text: 'Nobody says "I need a plumber". They say "my ceiling is leaking".',
-        source: 'From 6 informal interviews over 3 days. Not one person used a trade word unprompted.',
+        text: 'Much of the overtime was not overtime. It was the spreadsheet counting wrong.',
+        source: 'What four months of rosters showed',
       },
-      close: 'The product was built for a user who does not exist. It was solving the wrong problem.',
+      close: 'Before I could help anyone spend less, the numbers had to be true.',
     },
     plain: {
-      statement: 'Let people describe the problem in their own words. Let the system find the trade.',
-      flow: [
-        'Describe problem',
-        'System categorises',
-        'Submit request',
-        'Admin review',
-        'Matched to contractor',
-        'Contractor responds',
-        'Job confirmed',
-      ],
+      statement: 'One roster, one main button, one version of the hours.',
+      flow: ['Fill the week', 'See gaps and cost', 'Publish once', 'Staff check in', 'Hours match payroll'],
       decisions: [
         {
-          decision: 'A problem form in place of a trade search',
-          why: 'Every interview confirmed that people think in outcomes, not trades. Searching by trade was the root of the drop-off.',
-          cost: 'People who do know their contractor type take one extra step.',
+          decision: 'Replace the AI roster with plain rules',
+          why: 'The rosters the AI suggested were not believable. The new builder copies what each person usually works, takes out leave, and warns when a day is short.',
+          cost: 'It needs four weeks of history, so a new site cannot use it on day one.',
         },
         {
-          decision: 'Matching by an admin, not by the system',
-          why: 'There was not enough data to trust automatic matching yet. An admin let us test the categories first.',
-          cost: 'Slower matching, and a bottleneck as the product grows.',
+          decision: 'Hide pay from staff and supervisors in the database, not only on the screen',
+          why: 'Hiding a number on a screen does not protect it. The person must not be able to fetch it at all.',
+          cost: 'Every screen that shows money needs a second version without it.',
         },
         {
-          decision: 'Email to contractors, no in-app messaging',
-          why: 'Less to build, and it tests whether contractors respond at all before investing in messaging.',
-          cost: 'No message threads. Responses were tracked by hand.',
-        },
-        {
-          decision: 'Three statuses only: Submitted, Matched, Responded',
-          why: 'Homeowners were most anxious during silence. Three states ended the silence without over-building.',
-          cost: 'No detail. "Matched" could mean an hour ago or three days ago.',
+          decision: 'Let managers edit at any time and publish when ready',
+          why: 'The first version locked a published month. Tapping a shift gave an error for a normal task.',
+          cost: 'Changes can sit unpublished, so the screen always shows how many are waiting.',
         },
       ],
       versions: [
         {
           name: 'V1',
-          title: 'Free-text symptom search',
-          text: 'A search box with suggestions. Testing showed the suggestions still used trade words: people typed "leaking" and were offered "Plumbing, leak repair".',
+          title: 'Everything on one screen',
+          text: 'Three views of the same roster, up to nine controls in the header, and about ten parts in the form for one shift.',
         },
         {
           name: 'V2',
-          title: 'Guided symptom selector',
-          text: 'Three steps: where in the home, what kind of symptom, how severe. Every trade word was removed from the interface.',
-        },
-        {
-          name: 'V3',
-          title: 'Final, with the admin view',
-          text: 'A queue of unmatched jobs, each with the symptom description and one dropdown to assign a contractor type. Nothing else.',
+          title: 'One roster',
+          text: 'Week first, month as a zoom out, one Publish button, and words beside every colour.',
         },
       ],
       screens: [
-        { title: 'Problem intake', caption: 'Plain language throughout. Location, symptom, severity.' },
-        { title: 'Homeowner status', caption: 'Three states, so people know something is happening.' },
-        { title: 'Admin matching queue', caption: 'Only what is needed to make a matching decision.' },
-        { title: 'Contractor notification', caption: 'Email first, describing the symptom, not the trade.' },
+        {
+          title: 'The week',
+          caption: 'Labour cost, gaps and people near their limit sit above the roster, so the manager sees the problem before publishing.',
+          image: '/work/shift-planning/week.webp',
+        },
+        {
+          title: 'One day on a phone',
+          caption: 'It says the kitchen is one person short and gives one button to fix it.',
+          image: '/work/shift-planning/day.webp',
+          phone: true,
+        },
+        {
+          title: 'What staff see',
+          caption: 'Their next shift and one button. No pay, no costs.',
+          image: '/work/shift-planning/today.webp',
+          phone: true,
+        },
       ],
     },
     run: {
-      statement: 'What changed.',
+      statement: 'One restaurant first, then the next two.',
       results: [
         {
-          number: '40%',
-          label: 'fewer jobs had to be reassigned by admin.',
-          method: 'How it was measured: the V2 prototype against the old search, in admin testing.',
+          number: '250+',
+          label: 'people use it, with the new roster design live.',
+          method: 'As of December 2026.',
         },
       ],
       learnings: [
         {
-          title: 'The brief is rarely the real problem.',
-          text: 'Three redesigns had failed because every brief asked for a better search. The real problem was the categories. Now I research before accepting a brief about one screen.',
+          title: 'Check the problem before solving it',
+          text: 'I was asked to cut overtime. The old rosters showed that part of it was never there.',
         },
         {
-          title: 'The admin step is a product layer, not a workaround.',
-          text: 'I first saw it as a temporary compromise. It became the most valuable data we had: every admin decision was an example for the automatic matching to come.',
+          title: 'AI is not always the better answer',
+          text: 'A clear set of rules was easier to trust, easier to test and easier to explain to a manager.',
         },
         {
-          title: 'Three statuses were enough. I almost added seven.',
-          text: 'People understood Submitted, Matched, Responded at once, and found the extra states confusing. Simplicity won.',
+          title: 'The second site is the real test',
+          text: 'I set up new restaurants by hand and settings were missed. Setting up a site should have been a feature from the start.',
         },
       ],
     },
   },
   {
-    slug: 'product-two',
-    name: 'Product two',
-    kind: '',
-    line: 'Waiting for the real product.',
-    ready: false,
+    slug: 'time-and-pay',
+    name: 'Time and pay',
+    kind: 'Engineering, web app, 2026',
+    line: 'Hours, leave and travel from site crews to payroll, without the manual timesheet.',
+    ready: true,
+    cover: '/work/time-and-pay/cover.webp',
+    part: {
+      mine: 'I was handed a proof of concept and led everything after it: the planning and timelines, the redesign, the build, onboarding the clients, and the support and new features since.',
+      team: 'Just me, so far.',
+    },
+    facts: [
+      ['Timeline', 'April 2026 to now'],
+      ['Platform', 'Web app, phone and desktop'],
+      ['Tools', 'Claude, Claude Code, Lovable, Supabase'],
+    ],
+    vision: {
+      statement: 'Two groups of people, one set of hours.',
+      text: [
+        'Site crews log their hours on mid-range phones, outside, often with no signal. The office checks hundreds of those entries on a laptop at month end, with a payroll date that does not move.',
+        'A tool that only suits the office gets bad hours from the site. A tool that only suits the site leaves the office to find every mistake by hand.',
+      ],
+      points: [
+        'Hours booked where there is no signal',
+        'Pay rules that differ by site, shift and day',
+        'A few real problems hidden between many good entries',
+      ],
+      quote: {
+        text: 'Show what needs doing, not everything.',
+        source: 'The first rule in the design system',
+      },
+      close: 'Most entries are fine. The work is in finding the few that are not.',
+    },
+    plain: {
+      statement: 'Clean entries go through together. The rest get a closer look.',
+      flow: ['Clock in on site', 'Send when there is signal', 'Supervisor approves', 'Office clears the exceptions', 'Payroll'],
+      decisions: [
+        {
+          decision: 'Split approvals into clean and needs a look',
+          why: 'A supervisor should not read hundreds of normal days to find the few strange ones.',
+          cost: 'The rules for clean must be right, because people stop checking what the screen calls clean.',
+        },
+        {
+          decision: 'Save on the phone first, send later',
+          why: 'Crews work where the signal drops. Losing one day of hours costs their trust.',
+          cost: 'Sending twice must never create two entries, so this took more building and testing than the screen shows.',
+        },
+        {
+          decision: 'Agree what to cut before the deadline, not on it',
+          why: 'Payroll had a fixed date. We wrote down what could slip, in order, and three things that could not.',
+          cost: 'Some useful work waited until after go-live.',
+        },
+      ],
+      versions: [
+        {
+          name: 'V1',
+          title: 'Every entry, every time',
+          text: 'Long lists that opened on everything, with see-through panels behind the numbers.',
+        },
+        {
+          name: 'V2',
+          title: 'The exceptions first',
+          text: 'Lists open on what needs you today. Numbers sit on a solid surface, and approve buttons state the real count.',
+        },
+      ],
+      screens: [
+        {
+          title: 'Approvals',
+          caption: 'Clean entries on the left go through in one step. People with a problem are on the right, with the reason.',
+          image: '/work/time-and-pay/approvals.webp',
+        },
+        {
+          title: 'The team week',
+          caption: 'Missing and long days stand out, so the gap is found on Friday and not at month end.',
+          image: '/work/time-and-pay/team-week.webp',
+        },
+        {
+          title: 'Clocked in',
+          caption: 'One large button, and a clear line that says the hours are safe without signal.',
+          image: '/work/time-and-pay/clock.webp',
+          phone: true,
+        },
+      ],
+    },
+    run: {
+      statement: 'Released in small parts, around a payroll date that could not move.',
+      results: [
+        {
+          number: '100+',
+          label: 'people use it, since the full switch from manual timesheets on 26 October 2026.',
+          method: 'As of December 2026.',
+        },
+      ],
+      learnings: [
+        {
+          title: 'Write acceptance in the words of the client',
+          text: 'The final checklist listed what each person had asked for, not what we had built. It was easier to test and easier to sign off.',
+        },
+        {
+          title: 'The order of a release matters',
+          text: 'Once, the app went out before its database change and saving failed for about an hour. Database first is now a written rule.',
+        },
+      ],
+    },
   },
   {
-    slug: 'product-three',
-    name: 'Product three',
-    kind: '',
-    line: 'Waiting for the real product.',
-    ready: false,
+    slug: 'interview-to-report',
+    name: 'Interview to report',
+    kind: 'Legal and health, AI, 2026',
+    line: 'Turning a two-hour interview into a report that a person can stand behind in court.',
+    ready: true,
+    cover: '/work/interview-to-report/cover.webp',
+    part: {
+      mine: 'I was handed a proof of concept and led everything after it: the planning and timelines, the redesign, the build, onboarding the clients, and the support and new features since.',
+      team: 'Just me, so far.',
+    },
+    facts: [
+      ['Timeline', 'July 2026 to now'],
+      ['Platform', 'Web app, phone and desktop'],
+      ['Tools', 'Claude, Claude Code, Lovable, Supabase'],
+    ],
+    vision: {
+      statement: 'The report goes to court with a person\'s name on it.',
+      text: [
+        'A specialist interviews an injured person for about two hours, writes the answers by hand, and then has them typed up again before the report can start.',
+        'AI can listen and type. That was never the hard part. The hard part is that an expert has to defend every sentence.',
+      ],
+      points: [
+        'Hours of writing the same answers twice',
+        'Experts in the same case who disagree with each other',
+        'Private information that must not travel further than it needs to',
+      ],
+      quote: {
+        text: 'The AI may suggest. Only a person may confirm.',
+        source: 'The rule the whole product is built on',
+      },
+      close: 'So I did not design for speed first. I designed for trust.',
+    },
+    plain: {
+      statement: 'Every answer shows where it came from and who agreed to it.',
+      flow: ['Consent', 'Interview', 'AI suggests answers', 'Expert confirms', 'Expert signs off', 'Draft report'],
+      decisions: [
+        {
+          decision: 'A suggestion never looks like a confirmed answer',
+          why: 'Each has its own icon, word and colour. A tired reader must not mix them up.',
+          cost: 'The screen is busier than one clean form would be.',
+        },
+        {
+          decision: 'No draft until the expert has signed off the answers',
+          why: 'The rule sits in the database, so no button or shortcut can skip it.',
+          cost: 'The expert has to stop and check before seeing any draft, even in a hurry.',
+        },
+        {
+          decision: 'Keep ID, claim and phone numbers out of every AI request',
+          why: 'The AI does not need them to do the work.',
+          cost: 'More code and more tests, for something nobody will ever see.',
+        },
+      ],
+      versions: [
+        {
+          name: 'V1',
+          title: 'Frosted glass',
+          text: 'Soft, see-through panels. It looked modern, but it did not look like something you would sign.',
+        },
+        {
+          name: 'V2',
+          title: 'A calm document',
+          text: 'Solid surfaces, a serif for evidence, and sources beside the text, the way a lawyer marks up a page.',
+        },
+      ],
+      screens: [
+        {
+          title: 'One case',
+          caption: 'It opens on the next action, then shows what evidence is in and what still disagrees.',
+          image: '/work/interview-to-report/case.webp',
+          phone: true,
+        },
+        {
+          title: 'All cases',
+          caption: 'What is due soon sits at the top, so nothing waits for someone to remember it.',
+          image: '/work/interview-to-report/cases.webp',
+          phone: true,
+        },
+        {
+          title: 'A new case',
+          caption: 'Choosing minor brings up the guardian consent step before any recording can start.',
+          image: '/work/interview-to-report/new-case.webp',
+          phone: true,
+        },
+      ],
+    },
+    run: {
+      statement: 'The first user found it easy, and it saved them hours of work on reports.',
+      results: [{ number: '9', label: 'report sections drafted from start to finish in the first live test, on a made-up case' }],
+      learnings: [
+        {
+          title: 'Test the plain things too',
+          text: 'The hard AI parts worked. The upload button did not, and gave no message. Someone using it would have met that first.',
+        },
+        {
+          title: 'Trust is a set of refusals',
+          text: 'What the product will not do matters as much here as what it does.',
+        },
+      ],
+    },
   },
 ];
-
-// The real case studies are drafts from contract work, kept in projects.private.ts, a file
-// that Git ignores. import.meta.glob looks for that file and simply finds nothing when it is
-// not there (for example on GitHub), so the site still builds, using the samples above.
-const found = import.meta.glob<{ privateProjects: Project[] }>('./projects.private.ts', { eager: true });
-const privateProjects = Object.values(found)[0]?.privateProjects;
-
-export const projects: Project[] = privateProjects ?? samples;
 
 // A product gets its own page when it is ready. While you work locally with `npm run dev`
 // (import.meta.env.DEV is true), drafts get pages too, so you can read them before they go public.
