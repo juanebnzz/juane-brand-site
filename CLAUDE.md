@@ -21,6 +21,12 @@
 
 The cursor gently pushes nearby dots away.
 
+## The work pages
+- Three products, each a case study told in the same three beats as the home page: Write the vision (the problem and insight), Make it plain (the design and decisions), Run with it (results and learnings).
+- Same look as the home page. Dots are used as small marks: in the index, beside each beat, in the flow, and as stand-ins where a design is still to come.
+- The Contractor Hub text is sample content from the old portfolio. The real three products are still to come.
+- The home page does not link to the work pages yet.
+
 ## The copy (use exactly)
 - Top left: Juané Boonzaaier
 - Scene 1, the h1: Write the vision.
@@ -34,6 +40,10 @@ The cursor gently pushes nearby dots away.
 ## Files
 - `src/pages/index.astro`: the page. The name, the words for the three scenes and where they sit.
 - `src/components/DotStory.astro`: the canvas and the script that moves the dots. It uses WebGL (the graphics card) because there are about 23,000 dots.
+- `src/data/projects.ts`: all the words for the work pages. Three products. Edit this file to change a case study.
+- `src/pages/work/index.astro`: the list of products, at /work.
+- `src/pages/work/[slug].astro`: the case study template. One page per ready product, at /work/<slug>.
+- `src/layouts/WorkLayout.astro`: the shared frame and type styles for the work pages.
 - `src/data/portrait-dots.json`: the portrait as dots. `cols` and `rows` are the grid size. Each dot is `[column, row, radius]`, with the radius as a fraction of one grid cell.
 - `public/portrait.png`: the same portrait as a flat image. It is the fallback if JavaScript is off.
 - `public/favicon.svg`: the browser tab icon, one black dot.

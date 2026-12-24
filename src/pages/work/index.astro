@@ -1,0 +1,105 @@
+---
+// The work index, at /work: the list of products. Each finished one links to its own page.
+
+import WorkLayout from '../../layouts/WorkLayout.astro';
+import { projects } from '../../data/projects';
+---
+
+<WorkLayout title="Work, Juané Boonzaaier" description="Three products by Juané Boonzaaier: what was messy, and what it became.">
+  <main class="intro">
+    <h1>Make it plain.</h1>
+    <p class="lead">Three products. What was messy, and what I made of it.</p>
+
+    <ol class="index">
+      {
+        projects.map((p, i) => (
+          <li>
+            {/* A filled dot means the case study is ready. An empty one means it is still to come. */}
+            <span class={p.ready ? 'dot' : 'dot empty'} aria-hidden="true" />
+            <span class="num">0{i + 1}</span>
+            {p.ready ? (
+              <a class="project" href={`/work/${p.slug}`}>
+                {p.name}
+              </a>
+            ) : (
+              <span class="project">{p.name}</span>
+            )}
+            <span class="line-text">{p.line}</span>
+            <span class="kind">{p.ready ? p.kind : 'Case study to come'}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </main>
+</WorkLayout>
+
+<style>
+  .intro {
+    padding: 14vh var(--edge) 18vh;
+  }
+
+  .lead {
+    margin-top: 1.5rem;
+  }
+
+  .index {
+    margin-top: 12vh;
+    border-top: 1px solid var(--ink);
+  }
+
+  /* Each product is one row: dot, number, name, one line, and what kind of product it is. */
+  .index li {
+    position: relative; /* so the link below can cover the whole row */
+    display: grid;
+    grid-template-columns: 1.5rem 3rem minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(8rem, auto);
+    gap: 1.5rem;
+    align-items: baseline;
+    padding: 1.6rem 0;
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .kind {
+    text-align: right;
+  }
+
+  .project {
+    font-size: clamp(1.6rem, 3vw, 2.75rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+  }
+
+  /* Stretch the link over the whole row, so anywhere on the row is clickable. */
+  a.project::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  /* On hover the dot grows a little, like a dot in the portrait reacting to the cursor. */
+  .dot {
+    transition: transform 0.25s ease;
+  }
+
+  .index li:has(a.project:hover) .dot {
+    transform: scale(1.7);
+  }
+
+  @media (max-width: 820px) {
+    .index li {
+      grid-template-columns: 1.25rem minmax(0, 1fr);
+      gap: 0.4rem 1rem;
+    }
+
+    .index .num {
+      display: none;
+    }
+
+    .index .line-text,
+    .index .kind {
+      grid-column: 2;
+      text-align: left;
+    }
+  }
+</style>
