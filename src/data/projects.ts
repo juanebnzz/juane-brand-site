@@ -51,7 +51,8 @@ export interface Project {
     versions?: { name: string; title: string; text: string; image?: string }[];
     // `image` is a file in public/, for example "/work/my-product/intake.png".
     // Leave it out and a field of dots stands in for the screenshot.
-    screens?: { title: string; caption: string; image?: string }[];
+    // `phone: true` marks a phone screenshot, which is shown narrow and not stretched full width.
+    screens?: { title: string; caption: string; image?: string; phone?: boolean }[];
   };
 
   run?: {
@@ -65,7 +66,7 @@ export interface Project {
   };
 }
 
-export const projects: Project[] = [
+const samples: Project[] = [
   // SAMPLE CONTENT. This text comes from the old portfolio and only shows how a full case
   // study looks. Replace all three blocks with the real products.
   {
@@ -196,3 +197,15 @@ export const projects: Project[] = [
     ready: false,
   },
 ];
+
+// The real case studies are drafts from contract work, kept in projects.private.ts, a file
+// that Git ignores. import.meta.glob looks for that file and simply finds nothing when it is
+// not there (for example on GitHub), so the site still builds, using the samples above.
+const found = import.meta.glob<{ privateProjects: Project[] }>('./projects.private.ts', { eager: true });
+const privateProjects = Object.values(found)[0]?.privateProjects;
+
+export const projects: Project[] = privateProjects ?? samples;
+
+// A product gets its own page when it is ready. While you work locally with `npm run dev`
+// (import.meta.env.DEV is true), drafts get pages too, so you can read them before they go public.
+export const hasPage = (p: Project) => p.ready || import.meta.env.DEV;

@@ -24,7 +24,8 @@ The cursor gently pushes nearby dots away.
 ## The work pages
 - Three products, each a case study told in the same three beats as the home page: Write the vision (the problem and insight), Make it plain (the design and decisions), Run with it (results and learnings).
 - Same look as the home page. Dots are used as small marks: in the index, beside each beat, in the flow, and as stand-ins where a design is still to come.
-- The Contractor Hub text is sample content from the old portfolio. The real three products are still to come.
+- The drafts of the three real products are in `src/data/projects.private.ts` and their screens in `public/work/`. Both are private, see Rules.
+- The Contractor Hub text in `src/data/projects.ts` is sample content. The site only falls back to it when the private file is missing.
 - The home page does not link to the work pages yet.
 
 ## The copy (use exactly)
@@ -51,6 +52,9 @@ The cursor gently pushes nearby dots away.
 - `reference/hero-design.png`: the first, one-screen design. The dot story replaced it. Kept for reference only, do not show it on the site.
 
 ## Rules
+- PRIVATE WORK. This repo is public. The three case studies come from contract work. Until the company owner agrees in writing: never commit or push `src/data/projects.private.ts` or anything in `public/work/` (both are in `.gitignore`, do not remove them), never set `ready: true`, never name the company, its products or its clients, and never upload a built `dist` folder, because it contains the screens.
+- Drafts show only with `npm run dev`, marked "Draft, not public".
+- Never guess a result number. Use a real one, or say it is too early.
 - Do not redraw, slim or reshape the portrait.
 - If the visitor has reduced motion switched on, nothing animates: the scenes switch with no movement in between.
 - The font is installed as a package. Do not load it from Google.

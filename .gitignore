@@ -3,3 +3,7 @@ dist
 .astro
 .env
 .DS_Store
+
+# Case study drafts and screens from contract work. Private until the company owner agrees in writing.
+public/work/
+src/data/projects.private.ts

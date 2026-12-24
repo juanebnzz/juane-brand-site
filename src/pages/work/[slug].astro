@@ -4,11 +4,11 @@
 // This file is only the template. The words come from the data file.
 
 import WorkLayout from '../../layouts/WorkLayout.astro';
-import { projects, linkedin, type Project } from '../../data/projects';
+import { projects, linkedin, hasPage, type Project } from '../../data/projects';
 
 // Tells Astro which pages to build, and hands each one its product.
 export function getStaticPaths() {
-  const ready = projects.filter((p) => p.ready);
+  const ready = projects.filter(hasPage);
   return ready.map((project, i) => ({
     params: { slug: project.slug },
     props: {
@@ -33,7 +33,11 @@ const { vision, plain, run } = project;
 <WorkLayout title={`${project.name}, Juané Boonzaaier`} description={project.line}>
   <main class="study">
     <header class="study-head">
-      <p class="num">0{number}</p>
+      <p class="num">
+        0{number}
+        {/* Only ever seen locally: drafts get no page in the built site. */}
+        {!project.ready && <span class="draft">Draft, not public</span>}
+      </p>
       <h1>{project.name}</h1>
       <p class="lead">{project.line}</p>
 
@@ -187,7 +191,7 @@ const { vision, plain, run } = project;
             plain.screens && (
               <div class="screens">
                 {plain.screens.map((s, i) => (
-                  <figure>
+                  <figure class={s.phone ? 'phone' : undefined}>
                     {s.image ? (
                       <img class="screen" src={s.image} alt={`${s.title} screen`} loading="lazy" />
                     ) : (
@@ -514,6 +518,40 @@ const { vision, plain, run } = project;
     border: 1px solid var(--ink);
   }
 
+  /* A phone screenshot is narrow, so it is not stretched. It sits in the right-hand column
+     at about the size of a real phone, with its caption in the left-hand column. */
+  .phone {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr);
+    gap: 4vw;
+    align-items: start;
+  }
+
+  .phone .screen {
+    grid-column: 2;
+    grid-row: 1;
+    max-width: 390px;
+  }
+
+  .phone figcaption {
+    grid-column: 1;
+    grid-row: 1;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    margin-top: 0;
+  }
+
+  .phone figcaption span:last-child {
+    grid-column: 2;
+  }
+
+  .draft {
+    margin-left: 1rem;
+    padding: 0.15rem 0.6rem;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    font-size: 0.85rem;
+  }
+
   .evidence {
     display: block;
     width: 100%;
@@ -616,6 +654,17 @@ const { vision, plain, run } = project;
 
     .screens {
       gap: 4rem;
+    }
+
+    .phone {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+
+    .phone .screen,
+    .phone figcaption {
+      grid-column: 1;
+      grid-row: auto;
     }
 
     figcaption {

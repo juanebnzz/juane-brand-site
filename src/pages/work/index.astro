@@ -2,7 +2,7 @@
 // The work index, at /work: the list of products. Each finished one links to its own page.
 
 import WorkLayout from '../../layouts/WorkLayout.astro';
-import { projects } from '../../data/projects';
+import { projects, hasPage } from '../../data/projects';
 ---
 
 <WorkLayout title="Work, Juané Boonzaaier" description="Three products by Juané Boonzaaier: what was messy, and what it became.">
@@ -15,9 +15,9 @@ import { projects } from '../../data/projects';
         projects.map((p, i) => (
           <li>
             {/* A filled dot means the case study is ready. An empty one means it is still to come. */}
-            <span class={p.ready ? 'dot' : 'dot empty'} aria-hidden="true" />
+            <span class={hasPage(p) ? 'dot' : 'dot empty'} aria-hidden="true" />
             <span class="num">0{i + 1}</span>
-            {p.ready ? (
+            {hasPage(p) ? (
               <a class="project" href={`/work/${p.slug}`}>
                 {p.name}
               </a>
@@ -25,7 +25,7 @@ import { projects } from '../../data/projects';
               <span class="project">{p.name}</span>
             )}
             <span class="line-text">{p.line}</span>
-            <span class="kind">{p.ready ? p.kind : 'Case study to come'}</span>
+            <span class="kind">{p.ready ? p.kind : hasPage(p) ? 'Draft, not public' : 'Case study to come'}</span>
           </li>
         ))
       }
