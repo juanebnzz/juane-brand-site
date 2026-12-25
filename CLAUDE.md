@@ -25,7 +25,8 @@ The cursor gently pushes nearby dots away.
 - Three products, each a case study told in the same three beats as the home page: Write the vision (the problem and insight), Make it plain (the design and decisions), Run with it (results and learnings).
 - Same look as the home page. Dots are used as small marks: in the index, beside each beat, in the flow, and as stand-ins where a design is still to come.
 - The three products are contract work, shown with permission. Their words are in `src/data/projects.ts` and their screens in `public/work/`.
-- `/work` ends with a "How I work" section.
+- `/work` ends with a "How I work" section and a "Who I am" section. Who I am does not name my employer.
+- My email address is on `/work` and at the end of each case study. It is set once, in `src/data/projects.ts`.
 - The work pages move a little, always with dots: a band of dots on `/work` that moves away from the cursor, the "How I work" lines and dots that draw in on scroll, and the flow in each case study that draws in one step at a time.
 - Wide screenshots open at full size when clicked or tapped, so they can be read on a phone.
 - The home page links to the work pages from scene 2.

@@ -15,6 +15,9 @@
 // The one outside link used across the site.
 export const linkedin = 'https://www.linkedin.com/in/juane-boonzaaier/';
 
+// My email address, shown on the work pages.
+export const email = 'juanebnz@gmail.com';
+
 export interface Project {
   slug: string; // the page address: /work/<slug>
   name: string;
@@ -159,8 +162,8 @@ export const projects: Project[] = [
       results: [
         {
           number: '250+',
-          label: 'people use it, with the new roster design live.',
-          method: 'As of December 2026.',
+          label: 'people use it every day, with the new roster design live.',
+          method: 'Counted as people actively using it every day. I onboarded and trained them. As of December 2026.',
         },
       ],
       learnings: [
@@ -268,8 +271,8 @@ export const projects: Project[] = [
       results: [
         {
           number: '100+',
-          label: 'people use it, since the full switch from manual timesheets on 26 October 2026.',
-          method: 'As of December 2026.',
+          label: 'people use it every day, since the full switch from manual timesheets on 26 October 2026.',
+          method: 'Counted as people actively using it every day. I onboarded and trained them. As of December 2026.',
         },
       ],
       learnings: [

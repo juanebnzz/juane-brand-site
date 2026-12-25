@@ -5,7 +5,7 @@
 
 import WorkLayout from '../../layouts/WorkLayout.astro';
 import sharp from 'sharp';
-import { projects, linkedin, hasPage, type Project } from '../../data/projects';
+import { projects, linkedin, email, hasPage, type Project } from '../../data/projects';
 
 // Tells Astro which pages to build, and hands each one its product.
 export function getStaticPaths() {
@@ -316,7 +316,11 @@ for (const src of sources) if (src) sizes.set(src, await size(src));
         </a>
       )
     }
-    <a class="link" href={linkedin} target="_blank" rel="noopener">LinkedIn</a>
+    {/* Two ways to reach me. "mailto:" opens the visitor's own email app with my address filled in. */}
+    <span class="end-links">
+      <a class="link" href={`mailto:${email}`}>Email</a>
+      <a class="link" href={linkedin} target="_blank" rel="noopener">LinkedIn</a>
+    </span>
   </footer>
 </WorkLayout>
 
@@ -694,6 +698,11 @@ for (const src of sources) if (src) sizes.set(src, await size(src));
     gap: 1rem;
     padding: 0.5rem 0; /* a taller area to tap */
     text-decoration: none;
+  }
+
+  .end-links {
+    display: flex;
+    gap: 2rem;
   }
 
   .next .dot {

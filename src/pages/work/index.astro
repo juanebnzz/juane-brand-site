@@ -3,7 +3,7 @@
 
 import WorkLayout from '../../layouts/WorkLayout.astro';
 import DotBand from '../../components/DotBand.astro';
-import { projects, hasPage } from '../../data/projects';
+import { projects, hasPage, linkedin, email } from '../../data/projects';
 
 // "How I work": what I do every time, where the case studies show what I did three times.
 const ways = [
@@ -72,6 +72,28 @@ const ways = [
             </div>
           ))
         }
+      </div>
+    </section>
+
+    {/* Who I am: taken from my own LinkedIn profile. The employer is not named here,
+        because the case studies above are contract work (see the rules in CLAUDE.md). */}
+    <section class="how who" aria-labelledby="who-title">
+      <h2 id="who-title">Who I am</h2>
+      <div class="who-body">
+        <p class="statement">Project lead and product builder, based in Pretoria.</p>
+        <div class="who-text">
+          <p>I take ideas from vision to launch. I lead and build AI products that solve real problems for real teams.</p>
+          <p>I am also the founder of Crestline Creative, a web design and development studio for growing businesses.</p>
+          <p>I have no formal tech degree. I had a vision, someone willing to take a chance, and the choice to run with it.</p>
+          <p>
+            Have an idea that needs building?{' '}
+            <a class="link" href={linkedin} target="_blank" rel="noopener">Message me on LinkedIn</a>
+          </p>
+          <p>
+            Or email{' '}
+            <a class="link" href={`mailto:${email}`}>{email}</a>
+          </p>
+        </div>
       </div>
     </section>
   </main>
@@ -149,6 +171,24 @@ const ways = [
     letter-spacing: -0.03em;
   }
 
+  /* Who I am: one big line on the left, the detail on the right. One column on a phone. */
+  .who {
+    margin-top: 16vh;
+  }
+
+  .who-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+
+  .who-text {
+    display: grid;
+    gap: 1rem;
+    max-width: 30em;
+  }
+
   /* Phone first: one column. The two-column version switches on further down, from 900px. */
   .ways {
     display: grid;
@@ -210,6 +250,11 @@ const ways = [
     .ways {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 3.5rem 4vw;
+    }
+
+    .who-body {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4vw;
     }
 
     /* Side by side, the right-hand part starts a moment after the left-hand one. */
