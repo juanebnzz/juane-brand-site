@@ -57,6 +57,7 @@ const site = Astro.site;
         .s2 h2, .s2 p span { display: none; }
         .s2 p { top: 32px; right: calc(4vw + 7rem); width: auto; min-width: 0; }
         .work-link { margin-top: 0 !important; pointer-events: auto !important; }
+        .s3 .work-link { display: none; }
       </style>
     </noscript>
   </head>
@@ -87,7 +88,11 @@ const site = Astro.site;
 
         <div class="scene s3">
           <h2><span class="a">Run</span> <span class="b">with it.</span></h2>
-          <p>I build products, businesses and people who run.</p>
+          <p>
+            I build products, businesses and people who run.
+            {/* The same work link again, in the same spot, so the last scene is not a dead end. */}
+            <a class="work-link" href="/work">See the work</a>
+          </p>
 
           <!-- The one link on the site. It sits where the line of dots ends. -->
           <a class="contact" href="https://www.linkedin.com/in/juane-boonzaaier/" target="_blank" rel="noopener">LinkedIn</a>
@@ -261,6 +266,15 @@ const site = Astro.site;
     .s1 .b {
       right: auto;
       left: calc(50% + 24.5vw);
+    }
+  }
+
+  /* Moving between pages: the browser fades the old page into the new one.
+     Only for visitors who have not asked for less motion. Browsers that do not know
+     this rule just skip it and change pages the usual way. */
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
     }
   }
 

@@ -36,6 +36,7 @@ The cursor gently pushes nearby dots away.
 - Scene 2, an h2: Make it plain. Paragraph: Three products. What was messy, and what I made of it. Then a link, See the work, to /work.
 - Scene 3, an h2: Run with it. Paragraph: I build products, businesses and people who run.
 - Scene 3 also holds the LinkedIn link: https://www.linkedin.com/in/juane-boonzaaier/
+- Scene 3 repeats the See the work link in the same spot, so the page does not end on a link that leaves the site.
 - These two links are the only ones on the home page. Still no menu.
 
 ## The address

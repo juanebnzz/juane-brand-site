@@ -4,6 +4,7 @@
 // This file is only the template. The words come from the data file.
 
 import WorkLayout from '../../layouts/WorkLayout.astro';
+import sharp from 'sharp';
 import { projects, linkedin, hasPage, type Project } from '../../data/projects';
 
 // Tells Astro which pages to build, and hands each one its product.
@@ -28,6 +29,19 @@ interface Props {
 
 const { project, number, next } = Astro.props;
 const { vision, plain, run } = project;
+
+// Read each image's real width and height while the site is being built.
+// Writing them on the <img> lets the browser keep the right space free before the image
+// has loaded, so the text below does not jump down when it arrives.
+// sharp is the image tool that comes with Astro.
+async function size(src: string) {
+  const { width, height } = await sharp(`public${src}`).metadata();
+  return { width, height };
+}
+
+const sources = [project.cover, ...(plain?.versions ?? []).map((v) => v.image), ...(plain?.screens ?? []).map((s) => s.image)];
+const sizes = new Map<string, { width?: number; height?: number }>();
+for (const src of sources) if (src) sizes.set(src, await size(src));
 ---
 
 <WorkLayout title={`${project.name}, Juané Boonzaaier`} description={project.line}>
@@ -46,7 +60,7 @@ const { vision, plain, run } = project;
         project.cover ? (
           // The button makes the screenshot open at full size (the script is in WorkLayout).
           <button class="zoom cover" type="button" aria-label={`Open the ${project.name} main screen at full size`}>
-            <img src={project.cover} alt={`${project.name}, main screen`} />
+            <img src={project.cover} {...sizes.get(project.cover)} alt={`${project.name}, main screen`} />
           </button>
         ) : (
           <div class="cover dots" aria-hidden="true" />
@@ -181,7 +195,7 @@ const { vision, plain, run } = project;
                           <p>{v.text}</p>
                           {v.image && (
                             <button class="zoom evidence" type="button" aria-label={`Open ${v.name}, ${v.title}, at full size`}>
-                              <img src={v.image} alt={`${v.name}: ${v.title}`} loading="lazy" />
+                              <img src={v.image} {...sizes.get(v.image)} alt={`${v.name}: ${v.title}`} loading="lazy" />
                             </button>
                           )}
                         </div>
@@ -203,10 +217,10 @@ const { vision, plain, run } = project;
                   <figure class={s.phone ? 'phone' : undefined}>
                     {s.image && s.phone ? (
                       // A phone screenshot is already phone sized, so it does not need to open larger.
-                      <img class="screen" src={s.image} alt={`${s.title} screen`} loading="lazy" />
+                      <img class="screen" src={s.image} {...sizes.get(s.image)} alt={`${s.title} screen`} loading="lazy" />
                     ) : s.image ? (
                       <button class="zoom" type="button" aria-label={`Open the ${s.title} screen at full size`}>
-                        <img class="screen" src={s.image} alt={`${s.title} screen`} loading="lazy" />
+                        <img class="screen" src={s.image} {...sizes.get(s.image)} alt={`${s.title} screen`} loading="lazy" />
                       </button>
                     ) : (
                       <div class="screen dots" role="img" aria-label={`${s.title}: screenshot to be added`} />

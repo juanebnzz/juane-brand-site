@@ -66,12 +66,17 @@
   const hint = document.querySelector('.scroll-hint') as HTMLElement | null;
   const contact = document.querySelector('.contact') as HTMLElement | null;
 
-  const workLink = document.querySelector('.work-link') as HTMLElement | null;
+  // The work link appears twice, in the same spot: once in scene 2 and once in scene 3.
+  const workLink = document.querySelector('.s2 .work-link') as HTMLElement | null;
+  const workLinkEnd = document.querySelector('.s3 .work-link') as HTMLElement | null;
 
   // The same idea for the work link: when it gets keyboard focus, scroll to the middle of
   // scene 2 (about 1.3 screens down), where it is fully visible.
   workLink?.addEventListener('focus', () => {
     window.scrollTo({ top: canvas.clientHeight * 1.3, behavior: still.matches ? 'auto' : 'smooth' });
+  });
+  workLinkEnd?.addEventListener('focus', () => {
+    window.scrollTo({ top: document.documentElement.scrollHeight, behavior: still.matches ? 'auto' : 'smooth' });
   });
 
   // Keyboard users reach the link with the Tab key, wherever they are on the page.
@@ -412,6 +417,7 @@ void main(){
       scenes[2].style.opacity = String(scene3);
       // The link only takes clicks once scene 3 is mostly visible.
       if (contact) contact.style.pointerEvents = scene3 > 0.5 ? 'auto' : 'none';
+      if (workLinkEnd) workLinkEnd.style.pointerEvents = scene3 > 0.5 ? 'auto' : 'none';
 
       // The scroll hint appears once the portrait has gathered, and fades as soon as you scroll.
       if (hint) {

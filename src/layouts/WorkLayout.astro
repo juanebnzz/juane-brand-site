@@ -252,6 +252,21 @@ const shareImage = Astro.site ? new URL('/share.png', Astro.site).href : undefin
     gap: 2rem;
   }
 
+  /* Moving between pages: the browser fades the old page into the new one.
+     Only for visitors who have not asked for less motion. Browsers that do not know
+     this rule just skip it and change pages the usual way. */
+  @media (prefers-reduced-motion: no-preference) {
+    @view-transition {
+      navigation: auto;
+    }
+  }
+
+  /* Images carry their real width and height (see the case study page), so the browser
+     can keep the right space free before they load. This keeps them from stretching. */
+  img {
+    height: auto;
+  }
+
   /* An invisible area around each small link, so it is easy to hit with a finger.
      The link looks the same; only the part that answers a tap gets bigger. */
   .top a,
