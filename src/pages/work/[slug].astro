@@ -44,7 +44,10 @@ const { vision, plain, run } = project;
       {/* The cover: the real design if there is one, otherwise a band of dots. */}
       {
         project.cover ? (
-          <img class="cover" src={project.cover} alt={`${project.name}, main screen`} />
+          // The button makes the screenshot open at full size (the script is in WorkLayout).
+          <button class="zoom cover" type="button" aria-label={`Open the ${project.name} main screen at full size`}>
+            <img src={project.cover} alt={`${project.name}, main screen`} />
+          </button>
         ) : (
           <div class="cover dots" aria-hidden="true" />
         )
@@ -137,8 +140,10 @@ const { vision, plain, run } = project;
                 <>
                   <h3>The flow</h3>
                   {/* An ordered list drawn as dots on a thin line. --steps tells the CSS how many there are. */}
-                  <ol class="flow" style={`--steps: ${plain.flow.length}`}>
-                    {plain.flow.map((step) => <li>{step}</li>)}
+                  {/* data-reveal: the dots and the line are drawn in, one step at a time, when this scrolls into view.
+                      --i is each step's place in the row, so each one can wait its turn. */}
+                  <ol class="flow" style={`--steps: ${plain.flow.length}`} data-reveal>
+                    {plain.flow.map((step, i) => <li style={`--i: ${i}`}>{step}</li>)}
                   </ol>
                 </>
               )
@@ -174,7 +179,11 @@ const { vision, plain, run } = project;
                         <div>
                           <p class="strong">{v.title}</p>
                           <p>{v.text}</p>
-                          {v.image && <img class="evidence" src={v.image} alt={`${v.name}: ${v.title}`} loading="lazy" />}
+                          {v.image && (
+                            <button class="zoom evidence" type="button" aria-label={`Open ${v.name}, ${v.title}, at full size`}>
+                              <img src={v.image} alt={`${v.name}: ${v.title}`} loading="lazy" />
+                            </button>
+                          )}
                         </div>
                       </li>
                     ))}
@@ -192,8 +201,13 @@ const { vision, plain, run } = project;
               <div class="screens">
                 {plain.screens.map((s, i) => (
                   <figure class={s.phone ? 'phone' : undefined}>
-                    {s.image ? (
+                    {s.image && s.phone ? (
+                      // A phone screenshot is already phone sized, so it does not need to open larger.
                       <img class="screen" src={s.image} alt={`${s.title} screen`} loading="lazy" />
+                    ) : s.image ? (
+                      <button class="zoom" type="button" aria-label={`Open the ${s.title} screen at full size`}>
+                        <img class="screen" src={s.image} alt={`${s.title} screen`} loading="lazy" />
+                      </button>
                     ) : (
                       <div class="screen dots" role="img" aria-label={`${s.title}: screenshot to be added`} />
                     )}
@@ -327,6 +341,11 @@ const { vision, plain, run } = project;
     display: block;
     width: 100%;
     margin-top: 5rem;
+  }
+
+  .cover img {
+    display: block;
+    width: 100%;
   }
 
   .cover.dots {
@@ -474,6 +493,34 @@ const { vision, plain, run } = project;
     display: none;
   }
 
+  /* Drawing the flow in. Each step waits its turn (--i is its place in the row):
+     first its dot appears, then the line runs on to the next step. */
+  .flow li::before {
+    transform-origin: left;
+    transition: transform 0.45s ease calc(var(--i) * 0.3s + 0.15s);
+  }
+
+  .flow li::after {
+    transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1) calc(var(--i) * 0.3s);
+  }
+
+  .flow li {
+    transition: opacity 0.3s ease calc(var(--i) * 0.3s);
+  }
+
+  /* Before the flow has scrolled into view. ".js" means JavaScript is on. */
+  :global(.js) .flow:not(.seen) li::before {
+    transform: scaleX(0);
+  }
+
+  :global(.js) .flow:not(.seen) li::after {
+    transform: scale(0);
+  }
+
+  :global(.js) .flow:not(.seen) li {
+    opacity: 0;
+  }
+
   /* Two columns of blocks: used for the decisions and for the screens. */
   .pairs {
     display: grid;
@@ -553,9 +600,12 @@ const { vision, plain, run } = project;
   }
 
   .evidence {
+    margin-top: 1.25rem;
+  }
+
+  .evidence img {
     display: block;
     width: 100%;
-    margin-top: 1.25rem;
     border: 1px solid var(--ink);
   }
 
@@ -628,6 +678,7 @@ const { vision, plain, run } = project;
     display: flex;
     align-items: baseline;
     gap: 1rem;
+    padding: 0.5rem 0; /* a taller area to tap */
     text-decoration: none;
   }
 
@@ -704,6 +755,15 @@ const { vision, plain, run } = project;
 
     .flow li::after {
       top: 5px;
+    }
+
+    /* The line now runs downwards, so it is drawn from the top. */
+    .flow li::before {
+      transform-origin: top;
+    }
+
+    :global(.js) .flow:not(.seen) li::before {
+      transform: scaleY(0);
     }
 
     .pairs {

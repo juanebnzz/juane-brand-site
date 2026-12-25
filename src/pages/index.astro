@@ -224,6 +224,19 @@ const site = Astro.site;
     pointer-events: none;
   }
 
+  /* An invisible area around each link, so it is easy to hit with a finger.
+     The link looks the same; only the part that answers a tap gets bigger. */
+  .work-link {
+    position: relative;
+  }
+
+  .contact::after,
+  .work-link::after {
+    content: '';
+    position: absolute;
+    inset: -12px -10px;
+  }
+
   /* A clear outline for people moving through the page with the keyboard. */
   .contact:focus-visible,
   .work-link:focus-visible {

@@ -26,6 +26,8 @@ The cursor gently pushes nearby dots away.
 - Same look as the home page. Dots are used as small marks: in the index, beside each beat, in the flow, and as stand-ins where a design is still to come.
 - The three products are contract work, shown with permission. Their words are in `src/data/projects.ts` and their screens in `public/work/`.
 - `/work` ends with a "How I work" section.
+- The work pages move a little, always with dots: a band of dots on `/work` that moves away from the cursor, the "How I work" lines and dots that draw in on scroll, and the flow in each case study that draws in one step at a time.
+- Wide screenshots open at full size when clicked or tapped, so they can be read on a phone.
 - The home page links to the work pages from scene 2.
 
 ## The copy (use exactly)
@@ -45,7 +47,8 @@ The cursor gently pushes nearby dots away.
 - `src/data/projects.ts`: all the words for the work pages. Three products. Edit this file to change a case study.
 - `src/pages/work/index.astro`: the list of products, at /work.
 - `src/pages/work/[slug].astro`: the case study template. One page per ready product, at /work/<slug>.
-- `src/layouts/WorkLayout.astro`: the shared frame and type styles for the work pages.
+- `src/layouts/WorkLayout.astro`: the shared frame and type styles for the work pages. Also the full-size screenshot viewer and the script that draws things in on scroll.
+- `src/components/DotBand.astro`: the band of dots on `/work`.
 - `src/data/portrait-dots.json`: the portrait as dots. `cols` and `rows` are the grid size. Each dot is `[column, row, radius]`, with the radius as a fraction of one grid cell.
 - `public/portrait.png`: the same portrait as a flat image. It is the fallback if JavaScript is off.
 - `public/favicon.svg`: the browser tab icon, one black dot.

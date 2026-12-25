@@ -1,0 +1,140 @@
+---
+// A band of dots, the same texture as the portrait on the home page.
+// The dots get smaller towards the right, and move away from the cursor or a finger.
+// It is decoration only, so screen readers skip it (aria-hidden).
+---
+
+<canvas class="dot-band" aria-hidden="true"></canvas>
+
+<script>
+  const canvas = document.querySelector('.dot-band') as HTMLCanvasElement | null;
+  const c = canvas?.getContext('2d');
+
+  if (canvas && c) {
+    // The script draws the dots from here on, so switch off the plain CSS version.
+    canvas.classList.add('live');
+
+    // People who asked their device for less motion get a still band.
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const GAP = 11; // distance between dots, in CSS pixels
+    const REACH = 80; // how far the cursor's push reaches
+
+    let W = 0;
+    let H = 0;
+    let started = 0; // when the dots began to appear
+    let running = false; // is the draw loop going?
+
+    // Where the cursor is, where the push is centred (it follows the cursor softly),
+    // and how strong the push is: 0 = none, 1 = full.
+    const cursor = { x: -999, y: -999, on: false };
+    const push = { x: -999, y: -999, power: 0 };
+
+    function measure() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = canvas!.clientWidth;
+      H = canvas!.clientHeight;
+      canvas!.width = W * dpr;
+      canvas!.height = H * dpr;
+      c!.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function draw(now: number) {
+      // The dots appear from left to right over about a second.
+      const age = still ? 99 : (now - started) / 1000;
+
+      // Ease the push towards the cursor, and its strength up or down.
+      push.x += (cursor.x - push.x) * 0.2;
+      push.y += (cursor.y - push.y) * 0.2;
+      push.power += ((cursor.on ? 1 : 0) - push.power) * 0.08;
+
+      c!.clearRect(0, 0, W, H);
+      c!.fillStyle = '#0a0a0a';
+      c!.beginPath();
+
+      for (let y = GAP / 2; y < H; y += GAP) {
+        for (let x = GAP / 2; x < W; x += GAP) {
+          const across = x / W; // 0 at the left edge, 1 at the right
+          let r = 2.5 * Math.pow(1 - across, 1.15); // smaller towards the right
+          r *= Math.min(1, Math.max(0, (age - across * 0.9) * 4)); // the appearing wave
+
+          // Push the dot away from the cursor and shrink it a little.
+          let px = x;
+          let py = y;
+          const dx = x - push.x;
+          const dy = y - push.y;
+          const dist = Math.hypot(dx, dy);
+          const k = push.power * Math.exp(-(dist * dist) / (2 * REACH * REACH));
+          if (k > 0.01) {
+            px += (dx / Math.max(dist, 1)) * k * 16;
+            py += (dy / Math.max(dist, 1)) * k * 16;
+            r *= 1 - k * 0.55;
+          }
+
+          if (r > 0.2) {
+            c!.moveTo(px + r, py);
+            c!.arc(px, py, r, 0, 7);
+          }
+        }
+      }
+      c!.fill();
+
+      // Keep drawing only while something is still changing. Otherwise rest.
+      if (!still && (age < 1.4 || cursor.on || push.power > 0.01)) requestAnimationFrame(draw);
+      else running = false;
+    }
+
+    function wake() {
+      if (running) return;
+      running = true;
+      requestAnimationFrame(draw);
+    }
+
+    measure();
+    started = performance.now();
+    wake();
+
+    window.addEventListener('resize', () => {
+      measure();
+      wake();
+    });
+
+    if (!still) {
+      // "pointer" covers both a mouse and a finger.
+      canvas.addEventListener('pointermove', (e) => {
+        const box = canvas.getBoundingClientRect();
+        cursor.x = e.clientX - box.left;
+        cursor.y = e.clientY - box.top;
+        if (!cursor.on) {
+          // First touch: start the push right at the cursor instead of sliding in from far away.
+          push.x = cursor.x;
+          push.y = cursor.y;
+        }
+        cursor.on = true;
+        wake();
+      });
+      const leave = () => (cursor.on = false);
+      canvas.addEventListener('pointerleave', leave);
+      canvas.addEventListener('pointercancel', leave);
+    }
+  }
+</script>
+
+<style>
+  .dot-band {
+    display: block;
+    width: 100%;
+    height: clamp(6rem, 15vw, 13rem);
+    /* The plain version, shown until the script takes over and when JavaScript is off. */
+    background-image: radial-gradient(#0a0a0a 2.2px, transparent 2.8px);
+    background-size: 11px 11px;
+    -webkit-mask-image: linear-gradient(to right, #000, transparent 92%);
+    mask-image: linear-gradient(to right, #000, transparent 92%);
+  }
+
+  .dot-band.live {
+    background-image: none;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+</style>

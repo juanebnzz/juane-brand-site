@@ -2,6 +2,7 @@
 // The work index, at /work: the list of products. Each finished one links to its own page.
 
 import WorkLayout from '../../layouts/WorkLayout.astro';
+import DotBand from '../../components/DotBand.astro';
 import { projects, hasPage } from '../../data/projects';
 
 // "How I work": what I do every time, where the case studies show what I did three times.
@@ -30,6 +31,11 @@ const ways = [
     <h1>Make it plain.</h1>
     <p class="lead">Three products. What was messy, and what I made of it.</p>
 
+    {/* The portrait's dots as a band. They move away from the cursor or a finger. */}
+    <div class="band">
+      <DotBand />
+    </div>
+
     <ol class="index">
       {
         projects.map((p, i) => (
@@ -56,7 +62,8 @@ const ways = [
       <div class="ways">
         {
           ways.map((w) => (
-            <div class="way">
+            // data-reveal: the layout's script marks this "seen" when it scrolls into view.
+            <div class="way" data-reveal>
               <h3>
                 <span class="dot" aria-hidden="true" />
                 {w.title}
@@ -79,8 +86,12 @@ const ways = [
     margin-top: 1.5rem;
   }
 
+  .band {
+    margin-top: 8vh;
+  }
+
   .index {
-    margin-top: 12vh;
+    margin-top: 8vh;
     border-top: 1px solid var(--ink);
   }
 
@@ -147,13 +158,47 @@ const ways = [
   }
 
   .way h3 {
+    position: relative; /* so the line below can sit along its top edge */
     display: flex;
     align-items: center;
     gap: 0.75rem;
     padding-top: 1rem;
-    border-top: 1px solid var(--ink);
     font-size: 1rem;
     font-weight: 500;
+  }
+
+  /* The thin line above each part. It is its own element so that it can be drawn in. */
+  .way h3::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--ink);
+    transform-origin: left;
+    transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .way .dot {
+    transition:
+      transform 0.25s ease,
+      background-color 0.3s ease 0.6s; /* the dot fills in after its line has been drawn */
+  }
+
+  /* Before a part has scrolled into view: no line yet, and an empty dot.
+     ".js" means JavaScript is on. Without it, everything simply shows. */
+  :global(.js) .way:not(.seen) h3::before {
+    transform: scaleX(0);
+  }
+
+  :global(.js) .way:not(.seen) .dot {
+    background-color: transparent;
+  }
+
+  /* Pointing at a part makes its dot grow, like the dots in the list above. */
+  .way:hover .dot {
+    transform: scale(1.7);
   }
 
   .way p {
@@ -165,6 +210,15 @@ const ways = [
     .ways {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 3.5rem 4vw;
+    }
+
+    /* Side by side, the right-hand part starts a moment after the left-hand one. */
+    .way:nth-child(even) h3::before {
+      transition-delay: 0.2s;
+    }
+
+    .way:nth-child(even) .dot {
+      transition-delay: 0s, 0.8s;
     }
   }
 
